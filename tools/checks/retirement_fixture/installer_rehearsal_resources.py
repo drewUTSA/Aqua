@@ -21,15 +21,15 @@ from pathlib import Path
 from prepare_retirement_stage import checked_archive, full_source, put, stage
 from bank_demo_sources import CORE_SOURCES
 
-IMAGE = "sha256:e8a01efa13bdc86e548ff1c1e6afefc749c7042643f7e2a3a917f190bd866af4"
+IMAGE = "sha256:c97c171f7a00a6cb801891c2688ffaf0f18259f84fd09fc187c791323ac4d57d"
 POSTGRES = (
     "postgres@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826"
 )
 HBA_SHA256 = "a9efd9abbd930abd4914dd4fbd1c87f4dd1e7363549f5ed96d3daa48c8be1dc1"
 RUNTIME_MANIFEST_SHA256 = (
-    "44fa2c4ff81dc33b4b2b2d99d460c7f2754025942229d4ee9aa17a8bd06d59a5"
+    "5ecdc0da62da819106d9fc3d7c036e85e68a437a511328dadde74e5c09a54cc1"
 )
-APP_MANIFEST_SHA256 = "8dd4eed98258f97d1012358eacff24651a74f8dfff5e788a0aa5d151f9924fe5"
+APP_MANIFEST_SHA256 = "866d493a4310b8e7229280980e5b5acde2eb1ec962204b6f5110101d3fdf7883"
 LOCK_SHA256 = "cad37d805664670589892c601592623d3a2b73e7c80147e3b7695e2a113339a7"
 LOCK_BYTES = 88598
 BASE = Path("/srv/bank-ai/.check-results")
