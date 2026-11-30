@@ -13,6 +13,12 @@ export function visualIntent(question, previous = false) {
     && /\b(?:by|per|group|filter|only|last|next|year|month|week|day|quarter|region|categor(?:y|ies)|country|amount|revenue|count|top|bottom|same|instead|compare)\b/i.test(task) ? "followup" : "text";
 }
 
+// Pies are answered inside the reply (server nl2sql/pie_chart.requests_pie), so
+// they never open or retarget the side pane. Keep this aligned with that grammar.
+export const inlineVisualRequest = (question) => typeof question === "string"
+  && /\b(?:pie|pi)[\s-]*(?:charts?|graphs?|plots?|diagrams?)\b|\b(?:a|an)\s+pie\b(?=\s*(?:$|[.!?,;]|(?:of|for|from|with|instead|please|now|too)\b))/i.test(question)
+  && !/\b(?:not|no|without|don't|do not|never|instead of)\b(?:\s+\w+){0,3}\s+(?:pie|pi)\b/i.test(question);
+
 // A compatibility token for legacy, local demo data only; never an auth key.
 function legacyKey(value) {
   let hash = 2166136261;
@@ -71,6 +77,8 @@ export function finishVisualView(view, message, result) {
   if (!view.pending || view.pending.seen.includes(visualToken(message))) return view;
   const pending = view.pending;
   if (message.response?.status === "loading" || message.status === "pending") return view;
+  // An inline answer leaves the pane exactly as the person last set it.
+  if (pending.inline) return { ...view, pending: null, failed: null };
   if (message.response?.status !== "success") return { ...view, pending: null, failed: pending.intent !== "text" ? message.id : null };
   // A pie renders inside its reply; opening the pane too would show it twice.
   if (!result || result.intent === "text" || result.descriptor?.type === "pie") return { ...view, pending: null, failed: null, open: view.selected ? view.open : false };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { emptyVisualView, finishVisualView, matchingVisualReply, visualIntent, visualResult, visualToken } from "../services/visualResults.js";
+import { emptyVisualView, finishVisualView, inlineVisualRequest, matchingVisualReply, visualIntent, visualResult, visualToken } from "../services/visualResults.js";
 
 /** IDs and interaction state only. Authorized chat messages own every payload. */
 export function useVisualResults(chat, allowed, initialView = "chart") {
@@ -26,13 +26,13 @@ export function useVisualResults(chat, allowed, initialView = "chart") {
   const begin = (question, retryId = null) => {
     const previous = current.current[key] || emptyVisualView();
     const intent = visualIntent(question, Boolean(previous.selected));
-    return { question, retryId, intent, userId: null, dismissed: false,
+    return { question, retryId, intent, inline: inlineVisualRequest(question), userId: null, dismissed: false,
       floor: Math.max(0, ...chat.messages.map((item) => item.sequence || 0)), seen: chat.messages.filter((item) => item.role === "aqua").map(visualToken) };
   };
   const submit = (question) => {
     const pending = begin(question), userId = chat.submit(question);
     if (userId) change((previous) => ({ ...previous, pending: { ...pending, userId }, failed: null,
-      open: pending.intent === "explicit" || previous.open }));
+      open: pending.intent === "explicit" && !pending.inline || previous.open }));
     return userId;
   };
   const retry = (id) => {

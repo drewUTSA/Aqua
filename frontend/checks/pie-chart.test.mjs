@@ -71,3 +71,16 @@ test("a completed pie reply does not also open the side pane", () => {
   assert.equal(next.open, false);
   assert.equal(next.pending, null);
 });
+
+test("pie requests are inline and never open or retarget the side pane", async () => {
+  const { inlineVisualRequest } = await import("../src/services/visualResults.js");
+  for (const question of ["yes now make me a pi chart of this data.", "Pie chart please", "make it a pie", "show revenue as a pie chart"])
+    assert.equal(inlineVisualRequest(question), true, question);
+  for (const question of ["make a bar chart", "not as a pie, a bar chart", "how many pie orders", "what is pi"])
+    assert.equal(inlineVisualRequest(question), false, question);
+  const view = { ...emptyVisualView(), selected: "old", open: false, pending: { seen: [], intent: "explicit", inline: true, dismissed: false } };
+  const declined = finishVisualView(view, { id: "m2", response: { status: "success" } }, { intent: "explicit", descriptor: null });
+  assert.equal(declined.open, false);
+  assert.equal(declined.selected, "old");
+  assert.equal(declined.pending, null);
+});
