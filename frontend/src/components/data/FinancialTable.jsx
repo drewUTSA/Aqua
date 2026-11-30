@@ -1,6 +1,7 @@
 ﻿import React, { useMemo, useState } from "react";
 import { createCsv, createTsv, formatCell, sortTableRows } from "./financialValues.js";
 import { displayTable } from "./displayTable.js";
+import { resultControls } from "./resultControls.js";
 
 const numericTypes = ["currency", "percentage", "number"];
 
@@ -11,6 +12,7 @@ export default function FinancialTable({ table, preferences }) {
 }
 
 function TableContents({ table, preferences }) {
+  const controls = resultControls(table, preferences);
   const [sort, setSort] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [page, setPage] = useState(0), [fullPrecision, setFullPrecision] = useState(false);
@@ -45,24 +47,27 @@ function TableContents({ table, preferences }) {
   };
 
   return (
-    <section className="financial-table" data-density={preferences?.table_density} aria-label={table.title || "Results"}>
+    <section className={`financial-table${controls.scalar ? " financial-table--scalar" : ""}`} data-density={preferences?.table_density} aria-label={table.title || "Results"}>
       <div className="financial-table__heading">
         <h3>{table.title || "Results"}</h3>
-        <div className="financial-table__actions">
-          <button type="button" onClick={copyTable}>Copy table</button>
-          <button type="button" onClick={downloadCsv}>Download CSV</button>
-          {preferences && <button type="button" aria-pressed={fullPrecision} onClick={() => setFullPrecision((value) => !value)}>{fullPrecision ? "Use display precision" : "Show full precision"}</button>}
-        </div>
+        {(controls.exportable || controls.precision) && <div className="financial-table__actions">
+          {controls.exportable && <><button type="button" onClick={copyTable}>Copy table</button>
+          <button type="button" onClick={downloadCsv}>Download CSV</button></>}
+          {controls.precision && <button type="button" aria-pressed={fullPrecision} onClick={() => setFullPrecision((value) => !value)}>{fullPrecision ? "Use display precision" : "Show full precision"}</button>}
+        </div>}
       </div>
-      <p className="action-feedback" role="status" aria-live="polite">{feedback}</p>
-      <div className="financial-table__scroll" tabIndex={0} role="region" aria-label={`${table.title || "Results"} table, scroll for more columns`}>
+      {(controls.exportable || controls.precision) && <p className="action-feedback" role="status" aria-live="polite">{feedback}</p>}
+      {controls.scalar ? <dl className="result-fact">
+        <dt>{table.columns[0].label}</dt>
+        <dd data-numeric={numericTypes.includes(table.columns[0].type)}>{fullPrecision && table.rows[0][table.columns[0].key] != null ? String(table.rows[0][table.columns[0].key]) : formatCell(table.rows[0][table.columns[0].key], table.columns[0], table, preferences)}</dd>
+      </dl> : <div className="financial-table__scroll" tabIndex={0} role="region" aria-label={`${table.title || "Results"} table, scroll for more columns`}>
         <table>
           <thead><tr>{table.columns.map((column) => (
             <th key={column.key} scope="col" data-numeric={numericTypes.includes(column.type)}
               aria-sort={sort?.key === column.key ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
-              <button type="button" className="sort-button" onClick={() => updateSort(column.key)} aria-label={`Sort by ${column.label}`}>
+              {rows.length > 1 ? <button type="button" className="sort-button" onClick={() => updateSort(column.key)} aria-label={`Sort by ${column.label}`}>
                 {column.label}<span aria-hidden="true">{sort?.key === column.key ? (sort.direction === "asc" ? " ↑" : " ↓") : " ↕"}</span>
-              </button>
+              </button> : column.label}
             </th>
           ))}</tr></thead>
           <tbody>{visible.map((row, index) => (
@@ -71,7 +76,7 @@ function TableContents({ table, preferences }) {
             ))}</tr>
           ))}</tbody>
         </table>
-      </div>
+      </div>}
       {pages > 1 && <nav className="financial-table__pagination" aria-label="Result table pages">
         <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous rows</button>
         <span role="status">Page {currentPage + 1} of {pages} · {rows.length} returned rows</span>

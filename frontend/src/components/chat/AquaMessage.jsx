@@ -3,6 +3,7 @@ import SafeMarkdown from "./SafeMarkdown.js";
 import FinancialTable from "../data/FinancialTable.jsx";
 import ResultMetadata from "../data/ResultMetadata.jsx";
 import { isSavedResultCandidate } from "../../features/resultCompanion/reference.js";
+import { hasResultInsight, hasResultVisual } from "../data/resultControls.js";
 
 export default function AquaMessage({ message, hidden = false, onRetry, onRankAction, onConfirmCash, onOpenCash, onShowVisual, onUnderstandResult, preferences }) {
   const [copyStatus, setCopyStatus] = useState("");
@@ -65,11 +66,11 @@ export default function AquaMessage({ message, hidden = false, onRetry, onRankAc
             <ResultMetadata response={response} preferences={preferences?.account} />
             {response.presentationError && <p role="status">{response.presentationError}</p>}
             {response.tables?.map((table, index) => <FinancialTable key={`${typeof table?.id === "string" ? table.id : "unavailable"}:${index}`} table={table} preferences={preferences?.account} />)}
-            {onShowVisual && response.tables?.length > 0 && <button type="button" className="text-action visual-result-open" onClick={() => onShowVisual(message.id)}>Show visuals</button>}
+            {onShowVisual && hasResultVisual(message) && <button type="button" className="text-action visual-result-open" onClick={() => onShowVisual(message.id)}>Show visuals</button>}
           </div>
         )}
         {(response.status !== "stopped" || response.message) && <div className="response-actions">
-          {onUnderstandResult && isSavedResultCandidate(message) && <button type="button" className="text-action" data-understand-result onClick={() => onUnderstandResult(message.id)}>Understand this result</button>}
+          {onUnderstandResult && isSavedResultCandidate(message) && hasResultInsight(response.tables[0]) && <button type="button" className="text-action" data-understand-result onClick={() => onUnderstandResult(message.id)}>Understand this result</button>}
           {onRankAction && <button type="button" className="text-action" data-rank-ties onClick={onRankAction}>Choose tie rules in a new chat</button>}
           {onConfirmCash && <button type="button" className="text-action" data-confirm-cash onClick={onConfirmCash}>Confirm and calculate</button>}
             {onOpenCash && <button type="button" className="text-action" data-open-blank-cash aria-haspopup="dialog" onClick={onOpenCash}>Open cash calculator</button>}
