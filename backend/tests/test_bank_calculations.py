@@ -214,7 +214,7 @@ def test_unconfirmed_wrong_scope_or_wrong_source_returns_no_numbers(
 
 
 def test_weekly_liquidity_is_exact_and_discoverable(employee):
-    from mcp_demo.finance_schema import PERIODS
+    from mcp_demo.finance import PERIODS
 
     assert "week" in PERIODS
     client, _ = employee
