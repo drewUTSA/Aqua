@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { listModels, listMessages, submitQuestion, updateChat, deleteChat, operationId } from "../services/aquaClient.js";
-import { applyRankingPreview, changeRecord, failSubmission, finishHistory, finishSubmission, initialWorkspace, maskSavedResults, matchesSavedRank, openConversation, savedRankReply, removeConversation, startProjectDraft } from "./workspaceState.js";
+import { applyRankingPreview, changeRecord, clearRetriedDraft, failSubmission, finishHistory, finishSubmission, initialWorkspace, maskSavedResults, matchesSavedRank, openConversation, savedRankReply, removeConversation, startProjectDraft } from "./workspaceState.js";
 import { useWorkspaceLists } from "./useWorkspaceLists.js";
 import { useAnalysisRequests } from "./useAnalysisRequests.js";
 import { acceptAnalysis, progressAnalysis, activeAnalysis, analysisRequests } from "./workspaceAnalysisState.js";
@@ -108,6 +108,7 @@ export function useWorkspace({ canQuery, canReadResults = canQuery, csrfToken, o
     if (item.operation) { if (!item.operation.busy) void run(item.id, item.operation); return; }
     const reply = item.messages.find((message) => message.id === messageId), input = item.messages.find((message) => message.id === reply?.replyTo);
     if (!reply?.replyTo || !reply?.response?.error?.retryable || analysisRequests({ ...current.current, records: { [item.id]: item } }).length) return;
+    update((previous) => changeRecord(previous, item.id, (record) => clearRetriedDraft(record, input?.content)));
     const clientId = operationId(); void run(item.id, { clientId, prompt: input?.content || "", historyContext: mountedHistory.current,
       submission: { chatId: item.id, retryInputId: reply.replyTo, client_request_id: clientId } }); };
   const mutateChat = async (item, values, remove = false) => {
