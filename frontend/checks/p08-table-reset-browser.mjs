@@ -28,7 +28,7 @@ try {
   await ctx.bridge.send("workspace_grant"); await ctx.navigate("/");
   await ctx.waitFor("document.querySelector('.opal-composer textarea')?.disabled===false", "synthetic_grant_ready");
   const submit = async (question) => {
-    if ((resultMode ? question !== RESULT_CASES[jobs]?.question : question !== "P08 table precision reset") || jobs >= 2) throw Error("fixed_table_case_budget");
+    if ((resultMode ? question !== RESULT_CASES[jobs]?.question : question !== "P08 chart table precision reset") || jobs >= 2) throw Error("fixed_table_case_budget");
     const selector = resultMode ? ".conversation [data-understand-result]" : ".conversation .visual-result-open";
     const count = `document.querySelectorAll(${JSON.stringify(selector)}).length`;
     const before = await ctx.evaluate(count);

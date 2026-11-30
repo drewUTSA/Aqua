@@ -59,13 +59,13 @@ export async function optionalViewFailure(ctx, kind) {
 // unchanged twelve fake jobs, never real provider work or a raised fixture cap.
 export async function selectedResultTableReset(ctx, submit) {
   if (typeof submit !== "function") throw Error("fixed_synthetic_submit_required");
-  await submit("P08 table precision reset");
+  await submit("P08 chart table precision reset");
   await ctx.waitFor("Boolean(document.querySelector('.visual-pane .financial-table__pagination'))", "first_paginated_result_ready");
   await ctx.clickText("Next rows", ".visual-pane button");
   await ctx.clickText("Show full precision", ".visual-pane button");
   await ctx.evaluate("document.querySelector('.visual-pane .sort-button').click();true");
   await ctx.check("The first selected result has exercised page, sort and precision state", "document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 2 of')&&Boolean(document.querySelector('.visual-pane th[aria-sort=ascending]'))&&[...document.querySelectorAll('.visual-pane button')].some(el=>el.textContent==='Use display precision')");
-  await submit("P08 table precision reset");
+  await submit("P08 chart table precision reset");
   await ctx.waitFor("document.querySelectorAll('.conversation .visual-result-open').length>=2", "second_result_selected");
   const reset = "document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 1 of')&&!document.querySelector('.visual-pane th[aria-sort=ascending],.visual-pane th[aria-sort=descending]')&&[...document.querySelectorAll('.visual-pane button')].some(el=>el.textContent==='Show full precision')";
   await ctx.waitFor(reset, "new_result_table_state_reset");
