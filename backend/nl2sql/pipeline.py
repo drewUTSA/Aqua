@@ -24,6 +24,7 @@ from nl2sql.config import Settings
 from nl2sql.errors import ContextDenied, RetrievalUnavailable, diagnostic
 from nl2sql.execute import DEFAULT_MAX_ROWS, QueryError, execute, include_cutoff_peers
 from nl2sql.generate import Attempt, Example, Generation, generate_sql
+from nl2sql.grouped_rank import compile_grouped_rank
 from nl2sql.scalar_count import scalar_count_sql
 from nl2sql.schema import Schema
 from nl2sql.source_fields import unavailable_named_field
@@ -162,7 +163,15 @@ def answer_question(
                 error_code="missing_source",
                 missing_input=missing,
             )
-        if sql := calendar_count_sql(question, schema, context.tables):
+        ranking = (
+            compile_grouped_rank(question, schema, context.tables)
+            if settings.answer_size_rules
+            else None
+        )
+        if ranking and ranking.size.peers:
+            direct = Generation(ranking.sql, thinking="", model="Aqua grouped ranking")
+            size = ranking.size
+        elif sql := calendar_count_sql(question, schema, context.tables):
             direct = Generation(sql, thinking="", model="Aqua calendar count")
         elif sql := scalar_count_sql(question, schema, context.tables):
             direct = Generation(sql, thinking="", model="Aqua record count")

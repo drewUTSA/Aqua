@@ -1,7 +1,7 @@
 """Pinned application image and compiled file digests for the native recovery rehearsal."""
 
-IMAGE = "sha256:b0cf7180713568a881d698c87c61542a4965f958910697a49d50e2085921755d"
-MANIFEST_SHA256 = "b262e1babdc8606f5a2d667eb9f469e0deaa4b715dacdd9ef833d5cdf158b79a"
+IMAGE = "sha256:b39674ed62383da21e5b2178cfb7af1fd0e87ab207813ef3aa00f915387ea5e8"
+MANIFEST_SHA256 = "c692925e9dbf31b9b9163a1b2684c7a6e01eaa81dbd7324a170e8ddc797bebcb"
 RUNTIME_FILES = {
     "account/__init__.py": "4d300929fcb6d0c0e3a6b92377bfd4648fc336a8ad2bfb3e962d810b3b6f55e0",
     "account/action_contracts.py": "be3becba0a54378a847efdaa76cc833e3b780df3658c90d30f86a7852232a397",
@@ -152,15 +152,16 @@ RUNTIME_FILES = {
     "nl2sql/function_policy.py": "089e81255fa66be290e6a7f9cd6fde6fbad8beb6b5b74c135d48fdd1ca55de00",
     "nl2sql/generate.py": "bad94ef9a2e0bd43973ca83196ed4d6513146b0ebeb7fd5a8a4208cfb893e9b9",
     "nl2sql/group_rank_language.py": "f73b8707a79b07a2e1e741139cfc9845f9731922a64737d9c4cb35fad57a7ebc",
-    "nl2sql/grouped_rank.py": "27fedb153948ab0d97c3041cbec5e830d7f7907d43ab03347178950691611d47",
+    "nl2sql/grouped_rank.py": "7e6b4ae8a493fbd9bb1dca5872ae746146b5a44f4af7aa2fe130a94a073072cf",
     "nl2sql/llm.py": "337fb762979b364d01c2073f4879d2ae89ed280668ac41a0763b8360a88dfdea",
     "nl2sql/metadata_policy.py": "1ce5b1bc56eb616c81fe96f5c2323745453228450db46e584efecf9633008905",
     "nl2sql/pie_chart.py": "76edea4d74cd78c964696194fe129264435b9dbae76f65783a139b60e219db04",
-    "nl2sql/pipeline.py": "54774b9c832d3bdde1f79b83a82fa342366202cd084d711821c0aee465d504f5",
+    "nl2sql/pipeline.py": "a3a3a99a45b9812b6076f7cc0470891df04cd4a3f99f990f5bd58cd1c81485a0",
     "nl2sql/presentation.py": "70542e0d51faa1932fa2a9c3bace19c7b46e60dcf193c0b08f134686722f4925",
     "nl2sql/provider_gemini.py": "b67b8753d2d02d9d5b0f938819eda41d68917fcf31f0d7d52dfcc2fed993578c",
     "nl2sql/provider_ollama.py": "fc26d79c9f367826b2c8d8205324aa15ebf261f675d3b2a9b9608e1320e29a15",
     "nl2sql/query_service.py": "6fa51f55ee62a58093a1e3db8b227859c595d8cf04347b4d88434b7eb5f43e9f",
+    "nl2sql/rank_row_filters.py": "fa3d6e250051ed550f5e57a3c29d4afde4a08ddac6b95833d4f00681347e82e1",
     "nl2sql/relations.py": "9f7a29357dd35201f7e0b7ccd4002de84d02ecc8112c5d1ffb81e501a8a21694",
     "nl2sql/response.py": "76523d8b9d2a7a18175afe58df8461812a0b30277bc9c0bc78d40c260b8d8dcf",
     "nl2sql/result_metadata.py": "cc4f528195e7e2beb4b9ffd051e4df2942dc7ab150754f603c3633de53daecf5",
