@@ -1,7 +1,7 @@
 """Pinned application image and compiled file digests for the native recovery rehearsal."""
 
-IMAGE = "sha256:c97c171f7a00a6cb801891c2688ffaf0f18259f84fd09fc187c791323ac4d57d"
-MANIFEST_SHA256 = "5ecdc0da62da819106d9fc3d7c036e85e68a437a511328dadde74e5c09a54cc1"
+IMAGE = "sha256:a3984a5a476b69d313e9f89a9b82eb0694c0405037c496ac702499a370e65d40"
+MANIFEST_SHA256 = "949a849c6243d71c92dcaee0dfbdf6bb35697a5c6f225fd3dce5a4d632f7afff"
 RUNTIME_FILES = {
     "account/__init__.py": "4d300929fcb6d0c0e3a6b92377bfd4648fc336a8ad2bfb3e962d810b3b6f55e0",
     "account/action_contracts.py": "be3becba0a54378a847efdaa76cc833e3b780df3658c90d30f86a7852232a397",
@@ -84,7 +84,8 @@ RUNTIME_FILES = {
     "auth/store.py": "c03948eef3ca7a47de192d450e18be1aafde40a8faf49a73ad5cdada37460ec6",
     "bank_demo/__init__.py": "5c8af141a4e035d06af3f434fbcba33fe7864a07564935996bd25fce351da968",
     "bank_demo/calculations.py": "b74e1684c2a588aee4397db6826e0553b0095a2dba7d03d2de04bf3ca9d22a31",
-    "bank_demo/cash_chat.py": "d1a355e7385564db18449c7a2d49ccd382423646cd76a56abaea8fc6a08d9607",
+    "bank_demo/cash_chat.py": "c6a8cc3cf61d3ebd0db7f6196b99d8c5fc17c785905c203a8ceb9792954c7e3b",
+    "bank_demo/cash_intent.py": "ac200479ea1e0f6328d8caf9f706fe990023e395c00e185793dce2d9ccdaff1c",
     "bank_demo/policy.py": "8d5dd8dd57758eaf6b2fe4aff04cb79c0654e194d388100ba0b67cb0798df5d6",
     "bank_demo/requirements.py": "71b89cfa4e51540a8d405cd0e6a60a55e9c0b47fe85d95868735e4038c1e049c",
     "bank_demo/router.py": "e07c83c50dc487d9c394718effd6b3094b3c580485d384ca3cb36d2352bf037d",
