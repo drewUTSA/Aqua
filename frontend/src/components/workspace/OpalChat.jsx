@@ -68,8 +68,22 @@ function Composer({ chat, auth, preferences, inputRef, focusRequest, active, vis
   useLayoutEffect(() => {
     const node = textarea.current;
     if (!node || !visible) return;
-    node.style.height = "auto";
-    node.style.height = `${Math.min(Math.max(node.scrollHeight, active ? 28 : 72), Math.min(220, innerHeight * .32))}px`;
+    const resize = () => {
+      node.style.height = "auto";
+      const twoLines = parseFloat(getComputedStyle(node).lineHeight) * 2;
+      const limit = Math.max(twoLines, Math.min(220, innerHeight * .32));
+      node.style.height = `${Math.min(Math.max(node.scrollHeight, twoLines), limit)}px`;
+    };
+    resize();
+    // Wrapping can change when the viewport or visual pane changes width.
+    // Ignore height-only observations caused by our own autosizing.
+    let width = node.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (node.clientWidth !== width) { width = node.clientWidth; resize(); }
+    });
+    observer.observe(node);
+    window.addEventListener("resize", resize);
+    return () => { observer.disconnect(); window.removeEventListener("resize", resize); };
   }, [chat.draft, active, visible, preferences?.device.text_scale, textarea]);
   useLayoutEffect(() => {
     const node = wrap.current;
@@ -119,7 +133,7 @@ function Composer({ chat, auth, preferences, inputRef, focusRequest, active, vis
     onSubmit={(event) => { event.preventDefault(); if (allowed) chat.submit(chat.draft); }}>
     <label className="sr-only" htmlFor={id}>Ask AQUA about your financial data</label>
     <textarea ref={textarea} id={id} rows={active ? 1 : 2} value={chat.draft} maxLength={auth.demoMode ? 10000 : 2000}
-      disabled={!auth.canQuery} placeholder="Ask a question about your financial data…" aria-describedby={`${id}-hint`}
+      disabled={!auth.canQuery} placeholder="Ask AQUA a question…" aria-describedby={`${id}-hint`}
       onChange={(event) => chat.setDraft(event.target.value)} onKeyDown={(event) => {
         const modified = preferences?.device.send_shortcut === "modified_enter";
         if (event.key === "Enter" && !event.shiftKey && (modified ? event.ctrlKey || event.metaKey : !event.ctrlKey && !event.metaKey) && !event.nativeEvent.isComposing && event.keyCode !== 229) {

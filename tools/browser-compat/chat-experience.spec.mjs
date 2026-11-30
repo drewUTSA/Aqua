@@ -131,7 +131,27 @@ test("single values stay legible at small width and text scaling without export 
   expect(await answer.locator("dt").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(28);
   await attachLayout(page, info, "scaled-before-scroll");
   await readable(answer.locator("dd"));
+  expect(await page.locator(".opal-chat").evaluate(node => getComputedStyle(node).gridRowStart)).toBe("1");
   await page.screenshot({ path: info.outputPath("scalar-mobile-scaled-after.png"), fullPage: true });
+  const draft = page.getByLabel("Ask AQUA about your financial data", { exact: true });
+  const geometry = await draft.evaluate(node => {
+    const style = getComputedStyle(node);
+    return { font: parseFloat(style.fontSize), line: parseFloat(style.lineHeight), height: node.clientHeight };
+  });
+  expect(geometry.font).toBeGreaterThanOrEqual(32);
+  expect(geometry.line).toBeGreaterThanOrEqual(geometry.font * 1.5);
+  expect(geometry.height + 1).toBeGreaterThanOrEqual(geometry.line * 2);
+  await draft.fill("Review the totals.\nKeep each period separate.\nExplain the difference.");
+  await readable(draft);
+  await draft.press("ControlOrMeta+End");
+  await expect.poll(() => draft.evaluate(node => node.scrollTop + node.clientHeight >= node.scrollHeight - 2)).toBe(true);
+  const send = page.getByRole("button", { name: "Send message", exact: true });
+  await readable(send); await expect(send).toBeEnabled();
+  await noOverflow(page); await page.screenshot({ path: info.outputPath("composer-mobile-scaled-multiline.png"), fullPage: true });
+  await send.click();
+  await expect(page.locator("[data-answer-complete]")).toHaveCount(2);
+  expect(env.fixture.queryCount()).toBe(2);
+  await readable(page.locator("[data-answer-complete]").last().locator("dd"));
 });
 
 test("saved precision preferences remove a stale source-format mode without losing date formatting", async ({ page }) => {
