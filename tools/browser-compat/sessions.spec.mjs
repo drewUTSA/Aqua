@@ -147,6 +147,46 @@ test("session cookies survive reload and removing them locks the restored page",
   expect(env.fixture.queryCount()).toBe(0);
 });
 
+test("reload checks the session without painting a sign-in form or private data", async ({ page }) => {
+  await login(page);
+  await page.addInitScript(() => {
+    window.__signinPaintedDuringRestore = false;
+    new MutationObserver(() => {
+      if (document.querySelector('[data-auth-view="/signin"]')) window.__signinPaintedDuringRestore = true;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route("**/api/auth/me", async route => { await hold; await route.continue(); });
+  try {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("session-restore")).toBeVisible();
+    await expect(page.getByTestId("password-auth-form")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => window.__signinPaintedDuringRestore)).toBe(false);
+  } finally { release(); }
+  await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeVisible();
+  await expect(page.getByTestId("session-restore")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__signinPaintedDuringRestore)).toBe(false);
+  expect(env.fixture.count("/api/v1/auth/password-login")).toBe(1);
+});
+
+test("an expired session opens sign-in only after the background check finishes", async ({ page, context }) => {
+  await login(page); await context.clearCookies();
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route("**/api/auth/me", async route => { await hold; await route.continue(); });
+  try {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("session-restore")).toBeVisible();
+    await expect(page.getByTestId("password-auth-form")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toHaveCount(0);
+  } finally { release(); }
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.getByTestId("session-restore")).toHaveCount(0);
+  expect(env.fixture.queryCount()).toBe(0);
+});
+
 test("reloading the first visible workspace preserves its confirmed session", async ({ page, context }) => {
   await page.goto(`${env.origin}/signin`);
   await page.getByLabel("Email address").fill(EMAIL_A);
