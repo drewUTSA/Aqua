@@ -14,6 +14,7 @@ CASES = frozenset(
         "P08 chart UTC time",
         "P08 chart exact values",
         "P08 chart oversized",
+        "P08 table precision reset",
         "P08 chart failure",
         "P08 text explanation",
         "Can you explain the chart?",
@@ -91,6 +92,10 @@ class VisualFixture(LifecycleFixture):
             ]
         elif question == "P08 chart oversized":
             rows = [(f"Category {index}", index) for index in range(51)]
+        elif question == "P08 table precision reset":
+            # A second page at the default 25 rows, actual rounding at two
+            # decimals, and a valid chart below the unchanged 50-point limit.
+            rows = [(f"Category {index}", index + 0.1234) for index in range(26)]
         elif question == "Now by category":
             rows = [("Zero", 0), ("Negative", -25), ("Missing", None)]
         result = Answer(
