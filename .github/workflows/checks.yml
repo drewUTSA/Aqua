@@ -14,6 +14,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  public-recovery-windows:
+    name: Public recovery Windows leases and custody
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12.14'
+      - name: Install only existing pinned cryptography dependencies
+        shell: pwsh
+        run: |
+          python tools/checks/run_public_recovery_tests.py --dependency-lock "$env:RUNNER_TEMP/aqua-public-crypto.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --only-binary=:all: --require-hashes -r "$env:RUNNER_TEMP/aqua-public-crypto.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify actual Windows handles and bounded reply lifecycle
+        run: python tools/checks/run_public_recovery_tests.py
   browser-compat:
     name: Browser sessions (${{ matrix.engine }}, ${{ matrix.shell }})
     runs-on: ubuntu-latest
@@ -143,6 +163,7 @@ jobs:
           "${{ runner.temp }}/aqua-authority-opt-in/bin/python" -m unittest discover -s ops/retirement/backup_client -p 'authority_budget_integration_test.py'
           "${{ runner.temp }}/aqua-authority-opt-in/bin/python" tools/checks/test_recovery_witness.py
           PYTHONPATH=backend "${{ runner.temp }}/aqua-authority-opt-in/bin/python" -m unittest ops.recovery_witness.test_wal_store ops.recovery_witness.test_wal_checkpoint ops.recovery_witness.test_rotating_wal
+          "${{ runner.temp }}/aqua-authority-opt-in/bin/python" tools/checks/run_public_recovery_tests.py
       - name: Audit pinned runtime dependencies
         run: python -m pip_audit --no-deps --disable-pip -r tools/checks/requirements-runtime.lock
       - name: Prepare isolated test images
