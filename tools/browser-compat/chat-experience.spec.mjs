@@ -31,6 +31,17 @@ const submit = async (page, question) => {
   await expect(answer).toBeVisible(); return answer;
 };
 const noOverflow = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+const readable = async locator => {
+  await locator.scrollIntoViewIfNeeded();
+  await expect.poll(() => locator.evaluate(node => {
+    const rect = node.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + Math.min(rect.height / 2, 20);
+    const top = document.elementFromPoint(x, y);
+    return Boolean(top && (node === top || node.contains(top)));
+  })).toBe(true);
+};
+const attachLayout = async (page, info, stage) => info.attach(`layout-${stage}`, { body: JSON.stringify(await page.evaluate(() => Object.fromEntries([
+  ".opal-main", ".chat-route", ".visual-workspace", ".opal-chat", ".workspace-history-controls", ".conversation", ".conversation__scroll", ".conversation__messages", ".opal-composer-wrap"
+].map(selector => { const node = document.querySelector(selector), rect = node?.getBoundingClientRect(), style = node && getComputedStyle(node); return [selector, node ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, scrollTop: node.scrollTop, display: style.display, flex: style.flex, overflowY: style.overflowY } : null]; }))), null, 2), contentType: "application/json" });
 const contrastSamples = page => page.locator(".message").evaluateAll(messages => {
   const rgba = value => { const values = value.match(/[\d.]+/g)?.map(Number); if (!values || values.length < 3) throw Error("unmeasurable_color"); return [...values.slice(0, 3), values[3] ?? 1]; };
   const over = (top, bottom) => top.slice(0, 3).map((channel, index) => channel * top[3] + bottom[index] * (1 - top[3]));
@@ -61,6 +72,8 @@ test("greeting is readable prose with a compact user bubble and no SQL or analyt
   await copy.focus(); await expect(copy).toBeFocused(); await page.keyboard.press("Enter");
   await expect(answer.getByRole("status")).toContainText("Response copied");
   expect(await page.evaluate(() => window.__copiedResponse)).toBe(env.fixture.queryMessage);
+  await attachLayout(page, info, "greeting-before-scroll");
+  await readable(answer.locator(".markdown-response p").last());
   await noOverflow(page); await page.screenshot({ path: info.outputPath("greeting-after.png"), fullPage: true });
   await page.reload(); await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeVisible();
   if (!await page.getByRole("button", { name: "hello", exact: true }).isVisible()) await page.getByRole("button", { name: "Open navigation", exact: true }).click();
@@ -89,6 +102,7 @@ test("data controls work by keyboard and preserve source precision in safe expor
   const downloaded = page.waitForEvent("download"); await answer.getByRole("button", { name: "Download CSV", exact: true }).click();
   const download = await downloaded, csv = await readFile(await download.path(), "utf8");
   expect(csv).toContain('"240.1244"'); expect(csv).toContain("'=SUM(1,1)"); expect(csv).not.toContain("PRIVATE_ANALYTICAL_QUERY");
+  await readable(answer.locator("tbody td").last());
   await noOverflow(page); await page.screenshot({ path: info.outputPath("data-after.png"), fullPage: true });
   const measurements = [];
   for (const theme of ["opal", "light"]) for (const contrast of ["standard", "increased"]) {
@@ -115,6 +129,8 @@ test("single values stay legible at small width and text scaling without export 
   await page.locator(".opal-workspace").evaluate(node => node.style.setProperty("--pref-text-scale", "2"));
   await noOverflow(page); await expect(answer.locator("dl")).toBeVisible();
   expect(await answer.locator("dt").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(28);
+  await attachLayout(page, info, "scaled-before-scroll");
+  await readable(answer.locator("dd"));
   await page.screenshot({ path: info.outputPath("scalar-mobile-scaled-after.png"), fullPage: true });
 });
 
