@@ -1,7 +1,7 @@
 """Pinned application image and compiled file digests for the native recovery rehearsal."""
 
-IMAGE = "sha256:a3984a5a476b69d313e9f89a9b82eb0694c0405037c496ac702499a370e65d40"
-MANIFEST_SHA256 = "949a849c6243d71c92dcaee0dfbdf6bb35697a5c6f225fd3dce5a4d632f7afff"
+IMAGE = "sha256:80c8f040c14cb37449bec0c68b1ac66d684bb2f7467a7318fba562d830a8ec12"
+MANIFEST_SHA256 = "414a3587b8ef4f4a93e856989d5386ce8bc71a258e5e0ae3d80d8e8e9411d621"
 RUNTIME_FILES = {
     "account/__init__.py": "4d300929fcb6d0c0e3a6b92377bfd4648fc336a8ad2bfb3e962d810b3b6f55e0",
     "account/action_contracts.py": "be3becba0a54378a847efdaa76cc833e3b780df3658c90d30f86a7852232a397",
@@ -34,8 +34,9 @@ RUNTIME_FILES = {
     "analysis/child.py": "85ceefcbd280ca24b166a5a7635ab31878e70653086439cff354b7c4bb5cd4ec",
     "analysis/child_payload.py": "8eb7372fae6e810f80d1bf9797eb29bae105742d2294aad696ee60f7b155ea16",
     "analysis/context.py": "a985b5de6d44a9e34d8383cfa964681da89fcbdec0d410a2e37f36539443e91f",
+    "analysis/conversation.py": "801257dfe895b00cfb72bda9c4a429bb28999368bcef15ea1149860c6a4264f9",
     "analysis/dependencies.py": "ff1e32d581e22ba1d86a203fedb58c9f6a4e7550f884f7121b9e9888917832a6",
-    "analysis/dispatch.py": "31b252afb6e715387b01b8ff9971629fd5e2a05cf47775c0343a30b646df4ce5",
+    "analysis/dispatch.py": "38fc00c6925553fc5086a269ffaccd54aedf9dcdfa75d2ce6b310dbf1a5a12b7",
     "analysis/engine.py": "df8977a4ce2d12699ae5f62cb4513924dd375216d4a5746548055c633f98a2dc",
     "analysis/events.py": "35d6cb6f4bdfd792d3774fef1297baa31e133feb7d455d8033f81e545ecdbfe0",
     "analysis/lifecycle.py": "faed00739c6865b1f13476795086079edf9cd99034e73e2771b7f4b62fa3a3c3",
