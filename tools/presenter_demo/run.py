@@ -173,8 +173,10 @@ def require_archive(path, manifest):
 
 
 def images(web, shell):
+    from package_policy import admit_backend
+
     manifest = json.loads(web.read("MANIFEST.json"))["files"]
-    backend = json.loads(web.read("backend/SOURCE.json"))["candidate_image"]
+    backend, backend_blob = admit_backend(web)
     front = json.loads(web.read("frontend/QUALIFICATION.json"))["shells"][shell]
     for member, image in (
         ("backend/schema10-backends.tar", backend),
@@ -182,7 +184,7 @@ def images(web, shell):
     ):
         if not re.fullmatch("sha256:[a-f0-9]{64}", image):
             raise ValueError("Invalid image binding")
-        blob = web.read(member)
+        blob = backend_blob if image == backend else web.read(member)
         if hashlib.sha256(blob).hexdigest() != manifest[member]:
             raise ValueError("Packaged image digest mismatch")
         if docker("image", "inspect", image, check=False).returncode:

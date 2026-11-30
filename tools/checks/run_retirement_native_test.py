@@ -64,7 +64,7 @@ class NativeTests(unittest.TestCase):
                 native.result_counts(
                     json.dumps({**value, **changes}).encode(), "backups56"
                 )
-        for other in ("protocol80", "archival9", "operator77", "fixtures36"):
+        for other in ("protocol80", "archival9", "operator78", "fixtures36"):
             with self.assertRaises(ValueError):
                 native.result_counts(json.dumps(value).encode(), other)
 
@@ -279,22 +279,22 @@ class NativeTests(unittest.TestCase):
                     json.dumps({**archival, **changes}).encode(), "archival9"
                 )
 
-    def test_operator_selector_has_exact77_and_retains_all_other_counts(self):
-        counts = {**native.COUNTS, "tests": 77}
+    def test_operator_selector_has_exact78_and_retains_all_other_counts(self):
+        counts = {**native.COUNTS, "tests": 78}
         self.assertEqual(
-            native.result_counts(json.dumps(counts).encode(), "operator77"), counts
+            native.result_counts(json.dumps(counts).encode(), "operator78"), counts
         )
         for change in (
-            {"tests": 76},
-            {"tests": 78},
+            {"tests": 77},
+            {"tests": 79},
             {"skipped": 1},
             {"errors": 1},
-            {"tests": 77.0},
+            {"tests": 78.0},
             {"failures": False},
         ):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 native.result_counts(
-                    json.dumps({**counts, **change}).encode(), "operator77"
+                    json.dumps({**counts, **change}).encode(), "operator78"
                 )
         for suite in ("archival9", "protocol80"):
             with self.assertRaises(ValueError):
@@ -314,9 +314,9 @@ class NativeTests(unittest.TestCase):
             ):
                 for suite in ("protocol80", "archival9"):
                     self.assertEqual(native.suite_source(suite), baseline)
-                source = native.suite_source("operator77")
+                source = native.suite_source("operator78")
                 self.assertEqual(
-                    native.prepared(source, "operator77")["expected_tests"], 77
+                    native.prepared(source, "operator78")["expected_tests"], 78
                 )
                 with tarfile.open(fileobj=io.BytesIO(source)) as packed:
                     self.assertEqual(
@@ -329,23 +329,23 @@ class NativeTests(unittest.TestCase):
                 hba.unlink()
                 hba.symlink_to(root / "backend-secret.env")
                 with self.assertRaises(ValueError):
-                    native.suite_source("operator77")
+                    native.suite_source("operator78")
         with self.assertRaises(ValueError):
-            native.prepared(archive(), "operator77")
+            native.prepared(archive(), "operator78")
         for name in (
             "ops/other/pg_hba.conf",
             "ops/appdb/private.conf",
             "ops/appdb/pg_hba.conf/../private.conf",
         ):
             with self.assertRaises(ValueError):
-                native.prepared(archive(name), "operator77")
+                native.prepared(archive(name), "operator78")
         oversized = io.BytesIO()
         with tarfile.open(fileobj=oversized, mode="w") as packed:
             item = tarfile.TarInfo(native.HBA)
             item.size = 131073
             packed.addfile(item, io.BytesIO(b"x" * item.size))
         with self.assertRaises(ValueError):
-            native.prepared(oversized.getvalue(), "operator77")
+            native.prepared(oversized.getvalue(), "operator78")
 
     def test_operator_entry_rejects_missing_extra_duplicate_or_changed_identity(self):
         class Case(unittest.TestCase):
@@ -359,7 +359,7 @@ class NativeTests(unittest.TestCase):
         def suite(names):
             return unittest.TestSuite(Case(name) for name in names)
 
-        self.assertEqual(len(operator.EXPECTED_IDS), 77)
+        self.assertEqual(len(operator.EXPECTED_IDS), 78)
         valid = suite(operator.EXPECTED_IDS)
         self.assertIs(operator.checked_suite(valid), valid)
         for names in (
@@ -399,7 +399,7 @@ class NativeTests(unittest.TestCase):
                 native.result_counts(
                     json.dumps({**expected, **changes}).encode(), "fixtures36"
                 )
-        for other in ("protocol80", "archival9", "operator77"):
+        for other in ("protocol80", "archival9", "operator78"):
             with self.assertRaises(ValueError):
                 native.result_counts(json.dumps(expected).encode(), other)
 

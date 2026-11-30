@@ -1,5 +1,18 @@
 # Decisions
 
+## November 30, 2026: Keep natural cash comparisons local
+
+A separate, whole-request grammar recognizes conversational sufficiency and
+difference requests around independently checked cash/outflow declarations.
+The existing parser remains responsible for amounts, currency, operand roles
+and the common period. Saved-offer confirmation, current authorization and
+source revision still bind the deterministic calculation. Unknown conditions
+and operations stay local; appending a database lookup cannot send a supplied
+private worksheet to an analytical provider. Pure dataset filters still route
+normally. We chose bounded deterministic interpretation over a separate model
+classifier to avoid inference latency and any additional private-data surface.
+Development tests do not replace fresh independent question qualification.
+
 > **Latest session: stopped November 17 UTC.** Read the [complete next-chat handoff](implementation/PERSONAL_COMPUTER_RESUME_20261117.md).
 > Production remains on schema 8; the current operator is unfinished. Earlier sections retain their historical scope.
 

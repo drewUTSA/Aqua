@@ -98,6 +98,10 @@ class Dispatcher:
                     response = saved_cash_response(
                         conn, job, sequence, question, service.bank_policy
                     )
+                    if response is None:
+                        from analysis.conversation import greeting_response
+
+                        response = greeting_response(question)
                 remaining = float(
                     conn.execute(
                         "SELECT extract(epoch FROM (%s-clock_timestamp()))",

@@ -18,7 +18,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 SOURCE = Path(__file__).resolve().parents[2] / "ops/retirement/install.py"
-SOURCE_SHA256 = "809192b2f249437cc48c02a4f0109d076758bd69701e9c655628fba1ed4f68cf"
+SOURCE_SHA256 = "e93d6549bdc73cad61f4a661789331485ddab807710ff84275708f219cfb1f1d"
 PUBLIC_BASE = Path(tempfile.gettempdir()).resolve()
 PUBLISHER_FILES = (
     "host-sources/retirement_host.py",
@@ -161,7 +161,13 @@ class InstallFsyncTests(unittest.TestCase):
         load_functions(namespace)
         return namespace
 
-    def run_install(self, *, fail_sync: str | None = None, existing: bool = False):
+    def run_install(
+        self,
+        *,
+        fail_sync: str | None = None,
+        existing: bool = False,
+        prior_authority: bytes = b"f\n",
+    ):
         events = []
         with ExitStack() as stack:
             root = self.fixture(stack)
@@ -270,7 +276,7 @@ class InstallFsyncTests(unittest.TestCase):
                 profile=profile,
                 sources=lambda _: cache,
                 maintenance=SimpleNamespace(Hold=Hold),
-                sql=lambda *_: b"f\n",
+                sql=lambda *_: prior_authority,
                 Installer=Owner,
                 ack_program=lambda _: b"PUBLIC PROGRAM",
                 provision_database=provision_database,
@@ -301,6 +307,15 @@ class InstallFsyncTests(unittest.TestCase):
         self.assertLess(events.index("chmod:retirement"), events.index("fsync:."))
         self.assertLess(events.index("fsync:."), events.index("materialize"))
         self.assertLess(events.index("fsync:."), events.index("independent_SQL"))
+
+    def test_existing_history_or_inconclusive_query_refuses_before_create(self):
+        for answer in (b"t\n", b"", b"unexpected"):
+            with self.subTest(answer=answer):
+                result, error, events = self.run_install(prior_authority=answer)
+                self.assertIsNone(result)
+                self.assertEqual(error, "RuntimeError")
+                self.assertNotIn("materialize", events)
+                self.assertNotIn("independent_SQL", events)
 
     def test_code_parent_syncs_precede_initializer_and_success(self):
         result, error, events = self.run_install()

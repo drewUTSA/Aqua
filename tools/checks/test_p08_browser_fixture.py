@@ -60,7 +60,23 @@ class VisualBoundaryTests(unittest.TestCase):
         self.assertEqual(parameter.kind, inspect.Parameter.KEYWORD_ONLY)
 
     def test_host_and_fake_job_limits_are_finite(self) -> None:
-        self.assertEqual(len(CASES), 9)
+        self.assertEqual(
+            CASES,
+            frozenset(
+                {
+                    "P08 chart primitives",
+                    "P08 chart hostile labels",
+                    "P08 chart UTC time",
+                    "P08 chart exact values",
+                    "P08 chart oversized",
+                    "P08 chart failure",
+                    "P08 text explanation",
+                    "Can you explain the chart?",
+                    "Now by category",
+                    "P08 chart table precision reset",
+                }
+            ),
+        )
         self.assertEqual(MAX_OPERATIONS, 200)
         self.assertEqual(MAX_SECONDS, 180)
         source = inspect.getsource(VisualFixture.__init__)

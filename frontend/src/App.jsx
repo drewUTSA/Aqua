@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGoogleAuth } from "./hooks/useGoogleAuth.js";
 import AuthPage from "./pages/AuthPage.jsx";
+import SessionRestore from "./components/auth/SessionRestore.jsx";
 import LegalPage from "./pages/LegalPage.jsx";
 import Workspace from "./components/workspace/WorkspaceEntry.jsx";
 import { AUTH_PATHS, ACCOUNT_ACTION_PATHS, LOCAL_PATHS, consumeLocation, navigateLocal, pageDescription } from "./services/routes.js";
@@ -73,6 +74,8 @@ function AccountApp({ route, navigate, clearProof, registerGuard }) {
   const retain = accountId !== null && owner.current === accountId;
   const workspaceRoute = route.path === "/" || route.path === "/settings";
   const legal = ["/privacy", "/terms"].includes(route.path);
+  const restoring = (workspaceRoute || route.path === "/signin")
+    && (["loading", "unavailable"].includes(auth.status) || (unlocked && route.path === "/signin"));
   useEffect(() => {
     if (unlocked && route.path === "/signin") navigate("/");
     else if (auth.status === "signedout" && workspaceRoute) navigate("/signin");
@@ -85,7 +88,7 @@ function AccountApp({ route, navigate, clearProof, registerGuard }) {
       <Workspace auth={auth} path={route.path} onNavigate={navigate} hidden={!unlocked || !workspaceRoute} />
       </NotificationProvider>
     </PreferencesProvider>}
-    {legal ? <LegalPage kind={route.path.slice(1)} onNavigate={navigate} /> : (!unlocked || !workspaceRoute) && (AUTH_PATHS.has(route.path) || workspaceRoute
+    {legal ? <LegalPage kind={route.path.slice(1)} onNavigate={navigate} /> : restoring ? <SessionRestore auth={auth} /> : (!unlocked || !workspaceRoute) && (AUTH_PATHS.has(route.path) || workspaceRoute
       ? <AuthPage key={`${route.path}:${route.revision}`} path={workspaceRoute ? "/signin" : route.path} proof={route.proof}
           onProofConsumed={clearProof} onNavigate={navigate} auth={auth} />
       : <main className="not-found"><h1 tabIndex={-1}>Page not found</h1><p>This page is not available.</p>

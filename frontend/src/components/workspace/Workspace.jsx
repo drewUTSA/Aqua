@@ -165,7 +165,7 @@ function WorkspaceView({ auth, hidden, path, onNavigate, chat }) {
     <div className="chat-route" hidden={settings} inert={settings || undefined} style={settings ? { display: "none" } : undefined}>
       <VisualWorkspace chat={chat} auth={auth} preferences={{ account, device }} onDeviceChange={preferences.persistDeviceValue} chartTheme={theme} inputRef={inputRef} focusRequest={focus} onOpenPrompts={openPrompts} onOpenCash={openCompanion} onUnderstandResult={resultAllowed && chat.durable ? openResult : undefined} shell={UI_SHELL} visible={!hidden && !settings} scrollPositions={scrollPositions.current} />
     </div>
-    {settings && <QuickSwitcherBoundary kind="settings" onClose={() => go("/")}><Suspense fallback={<p role="status">Opening Settings…</p>}><SettingsShell auth={auth} onBack={() => go("/")} onNavigate={go} /></Suspense></QuickSwitcherBoundary>}
+    {settings && <QuickSwitcherBoundary kind="settings" onClose={() => go("/")}><Suspense fallback={<p role="status">Opening Settings…</p>}><SettingsShell auth={auth} visible={!hidden} onBack={() => go("/")} onNavigate={go} /></Suspense></QuickSwitcherBoundary>}
     {selectedResult && <QuickSwitcherBoundary key={selectedResult.token} title="Result companion unavailable"
       message="The optional result panel could not open. Your original table and composer remain available."
       closeLabel="Close result companion" onClose={closeResult}><Suspense fallback={<OptionalDialogLoading title="Understand this result" closeLabel="Close result companion" onClose={closeResult} />}>

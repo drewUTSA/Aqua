@@ -39,6 +39,7 @@ class NormalGuards(unittest.TestCase):
 
     def test_exact_compiled_runtime_subset_is_public_and_root_pinned(self):
         additions = {
+            "analysis/conversation.py",
             "nl2sql/scalar_count.py",
             "nl2sql/source_fields.py",
             "nl2sql/calendar_count.py",
@@ -71,6 +72,7 @@ class NormalGuards(unittest.TestCase):
             "companion/service.py",
             "bank_demo/__init__.py",
             "bank_demo/cash_chat.py",
+            "bank_demo/cash_intent.py",
             "bank_demo/policy.py",
             "bank_demo/calculations.py",
             "bank_demo/requirements.py",
@@ -96,10 +98,12 @@ class NormalGuards(unittest.TestCase):
             "mcp_demo/protocol.py",
             "mcp_demo/reports.py",
             "mcp_demo/web.py",
+            "workspace/result_view.py",
+            "workspace/ranking_fields.py",
         }
         self.assertTrue(additions <= RUNTIME_FILES.keys())
         self.assertEqual(len(RUNTIME_FILES.keys() - additions), 191)
-        self.assertEqual(len(RUNTIME_FILES), 248)
+        self.assertEqual(len(RUNTIME_FILES), 252)
         self.assertEqual(len(MANIFEST_SHA256), 64)
         self.assertEqual(IMAGE, runner.IMAGE)
         self.assertIn("main.py", RUNTIME_FILES)

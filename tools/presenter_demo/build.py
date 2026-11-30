@@ -13,6 +13,7 @@ FILES = (
     "loopback.py",
     "model_cache.py",
     "profile_ca.py",
+    "package_policy.py",
 )
 
 

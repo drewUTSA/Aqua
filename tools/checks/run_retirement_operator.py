@@ -19,6 +19,7 @@ EXPECTED_IDS = (
     "test_retirement_install_fsync.InstallFsyncTests.test_directory_validation_precedes_open",
     "test_retirement_install_fsync.InstallFsyncTests.test_each_code_sync_failure_cleans_without_initializer_or_receipt",
     "test_retirement_install_fsync.InstallFsyncTests.test_exclusive_creation_preserves_existing_public_root",
+    "test_retirement_install_fsync.InstallFsyncTests.test_existing_history_or_inconclusive_query_refuses_before_create",
     "test_retirement_install_fsync.InstallFsyncTests.test_root_parent_sync_precedes_materialize_and_SQL",
     "test_retirement_install_fsync.InstallFsyncTests.test_root_sync_failure_stops_before_keys_or_SQL",
     "test_retirement_install_fsync.InstallFsyncTests.test_verified_descriptor_rejects_owner_mode_type_and_identity",
@@ -104,8 +105,8 @@ def identities(suite):
 
 
 def checked_suite(suite):
-    if sorted(identities(suite)) != list(EXPECTED_IDS) or suite.countTestCases() != 77:
-        raise RuntimeError("operator_exact77_collection_changed")
+    if sorted(identities(suite)) != list(EXPECTED_IDS) or suite.countTestCases() != 78:
+        raise RuntimeError("operator_exact78_collection_changed")
     return suite
 
 
@@ -123,7 +124,7 @@ def main() -> int:
         "errors": len(result.errors),
         "skipped": len(result.skipped),
     }
-    passed = result.wasSuccessful() and not result.skipped and result.testsRun == 77
+    passed = result.wasSuccessful() and not result.skipped and result.testsRun == 78
     print(json.dumps({"status": "passed" if passed else "failed", **counts}))
     return int(not passed)
 

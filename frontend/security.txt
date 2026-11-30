@@ -1,0 +1,4 @@
+Contact: https://github.com/drewUTSA/Aqua/security/advisories/new
+Expires: 2027-05-25T00:00:00Z
+Canonical: https://aqua-ai.us/.well-known/security.txt
+Preferred-Languages: en

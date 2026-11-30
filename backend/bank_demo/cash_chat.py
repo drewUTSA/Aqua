@@ -3,6 +3,7 @@
 import re
 
 from bank_demo.calculations import CalculationRequest, calculate
+from bank_demo.cash_intent import comparison_request
 from bank_demo.source import SyntheticReportSource
 from workspace.database import one
 
@@ -189,7 +190,7 @@ def _label(text, match):
     return names.pop() if len(names) == 1 else None
 
 
-def _terms(question):
+def _strict_terms(question):
     """Return no route, a value-free clarification, or two uniquely labelled terms."""
     from mcp_demo.finance import FinanceDenied, money
 
@@ -315,6 +316,40 @@ def _terms(question):
         "period": window[0],
         "window": window[1],
     }
+
+
+def _terms(question):
+    """Separate a standalone conversational goal from independently checked facts."""
+    original = _strict_terms(question)
+    if isinstance(original, dict):
+        return original
+    text = " ".join(question.lower().split())
+    chunks = re.split(
+        r"(?<=[.!?;])\s+(?=[a-z])|,\s+(?=(?:how|what|where|do|does|is|are|will|can|would|please)\b)",
+        text,
+    )
+    if len(chunks) < 2:
+        return original
+    candidates = [
+        (" ".join(chunks[:index]), " ".join(chunks[index:]))
+        for index in range(1, len(chunks))
+    ]
+    if "?" in chunks[0] and not NUMBER.search(chunks[0]):
+        candidates.insert(0, (" ".join(chunks[1:]), chunks[0]))
+    # Never remove a condition from an amount-bearing clause, combine periods
+    # inferred by a model, or let a requested source lookup provide an operand.
+    for facts, goal in candidates:
+        if "?" in facts or not NUMBER.search(facts):
+            continue
+        verified = _strict_terms(facts.rstrip(".!;") + ". Is there enough cash?")
+        if not isinstance(verified, dict):
+            continue
+        if comparison_request(goal):
+            return verified
+        # Even an unsupported separate request must not forward this private
+        # worksheet to a provider. Keep a more specific clarification.
+        return original if isinstance(original, str) else TASK_HINT
+    return original
 
 
 def is_private_cash_input(question):
