@@ -59,6 +59,7 @@ export async function runAccountChecks(ctx) {
   const confirmedAuth = await ctx.rawRequest('GET', '/api/auth/me');
   if (confirmedAuth.status !== 200 || JSON.parse(confirmedAuth.body).user.name !== 'José <img src=x>' || JSON.parse(confirmedAuth.body).user.id !== session.user.id) throw Error('name_session_refresh_unconfirmed');
   await check('Confirmed name refresh keeps the same-owner presentation draft dirty', '!(' + saveDisabled + ')');
+  await check('Confirmed same-owner name refresh restores the current settings title', "document.title==='Account settings | AQUA'");
   await click('[data-settings-category="appearance"]');
   await check('Same-owner auth refresh retains the exact unsaved preference value', `document.querySelector('#settings-field-accent')?.value===${q(draftAccent)}&&!(${saveDisabled})`);
   await click('[data-settings-category="account"]');
@@ -104,9 +105,11 @@ export async function runAccountChecks(ctx) {
   await waitFor("typeof window.__accountAuthRelease==='function'", 'real_same_owner_auth_read_held');
   await waitFor("Boolean(document.querySelector('.opal-workspace')?.closest('[hidden],[inert]'))&&!document.querySelector('.account-name-dialog[open]')", 'account_modal_hidden_during_auth_check');
   await check('Open account name modal leaves the native top layer while real auth authority is pending', "Boolean(document.querySelector('.opal-workspace')?.closest('[hidden],[inert]'))&&!document.querySelector('.account-name-dialog[open]')");
+  await check('Pending account authority uses the neutral session title', "document.title==='Opening your workspace | AQUA'&&Boolean(document.querySelector('[data-testid=session-restore]'))");
   await evaluate('window.__accountAuthRelease()');
   await waitFor("!document.querySelector('.opal-workspace')?.closest('[hidden],[inert]')&&Boolean(document.querySelector('.account-name-dialog[open]'))&&document.querySelector('[data-account-name-input]')?.disabled===false", 'account_modal_restored_after_confirmed_same_owner');
   await check('Confirmed same-owner auth restore retains the unsaved name draft', "document.querySelector('[data-account-name-input]').value==='Draft retained while checking sign-in'");
+  await check('Restored account view recovers its category title without discarding the draft', "document.title==='Account settings | AQUA'&&document.querySelector('[data-settings-category=account]')?.getAttribute('aria-current')==='page'");
   const tab = async (shift = false) => {
     await ctx.cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: shift ? 8 : 0 });
     await ctx.cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: shift ? 8 : 0 });
