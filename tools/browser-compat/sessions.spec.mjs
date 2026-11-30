@@ -46,9 +46,14 @@ test("offline locks private access and reconnect revalidates without replaying a
   await login(page);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await expect(page.getByRole("button", { name: "Check connection again" })).toBeVisible();
+  await expect(page).toHaveTitle("Your workspace is waiting | AQUA");
+  await expect(page.getByTestId("session-restore")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your workspace is waiting", exact: true })).toBeVisible();
+  await expect(page.getByTestId("password-auth-form")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeVisible();
+  await expect(page).toHaveTitle("AQUA | Your data, clearly");
   expect(env.fixture.queryCount()).toBe(0);
 });
 
@@ -161,6 +166,7 @@ test("reload checks the session without painting a sign-in form or private data"
   try {
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("session-restore")).toBeVisible();
+    await expect(page).toHaveTitle("Opening your workspace | AQUA");
     await expect(page.getByTestId("password-auth-form")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => window.__signinPaintedDuringRestore)).toBe(false);
@@ -179,6 +185,7 @@ test("an expired session opens sign-in only after the background check finishes"
   try {
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("session-restore")).toBeVisible();
+    await expect(page).toHaveTitle("Opening your workspace | AQUA");
     await expect(page.getByTestId("password-auth-form")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toHaveCount(0);
   } finally { release(); }
