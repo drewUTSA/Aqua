@@ -137,3 +137,8 @@ export function failSubmission(state, recordId, operation, uncertain) {
 export function changeRecord(state, id, transform) {
   return state.records[id] ? { ...state, records: { ...state.records, [id]: transform(state.records[id]) } } : state;
 }
+
+/** Try again resends the saved input, so its recovered copy in the composer would send it twice. */
+export function clearRetriedDraft(record, prompt) {
+  return prompt && record.draft.trim() === prompt.trim() ? { ...record, draft: "" } : record;
+}

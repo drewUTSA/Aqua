@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { initialWorkspace, failSubmission, finishHistory, finishSubmission, maskSavedResults, mergeMessages, openConversation, changeRecord, removeConversation } from "../src/hooks/workspaceState.js";
+import { initialWorkspace, failSubmission, finishHistory, finishSubmission, maskSavedResults, mergeMessages, openConversation, changeRecord, clearRetriedDraft, removeConversation } from "../src/hooks/workspaceState.js";
 
 test("new local draft has no server record and navigation preserves distinct unsent text", () => {
   const initial = initialWorkspace(), first = initial.activeId;
@@ -107,4 +107,10 @@ test("an old failed first response cannot restore its prompt over a newer canoni
     input: { id: "input", role: "user", sequence: 1 }, assistant: { id: "reply", role: "aqua", sequence: 2, response: { status: "error" } } };
   const next = finishSubmission(opened, source, "first", result);
   assert.equal(next.records.canonical.draft, ""); assert.equal(next.records.canonical.operation.clientId, "newer"); assert.equal(next.records.canonical.title, "Newer canonical title");
+});
+test("try again clears only the unchanged recovered prompt so one Enter cannot resend it", () => {
+  const record = { draft: "What is the total amount by category?" };
+  assert.equal(clearRetriedDraft(record, "What is the total amount by category?").draft, "");
+  assert.equal(clearRetriedDraft({ draft: "A newer question" }, "What is the total amount by category?").draft, "A newer question");
+  assert.equal(clearRetriedDraft({ draft: "" }, undefined).draft, "");
 });
