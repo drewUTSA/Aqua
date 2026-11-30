@@ -3,6 +3,7 @@
 .opal-workspace[data-theme] .opal-composer-wrap .opal-composer textarea {
   line-height: 1.6; min-height: 3.2em; max-height: max(3.2em, min(220px, 32dvh));
 }
+.opal-workspace[data-theme] .opal-composer-wrap .opal-composer textarea::placeholder { color: var(--pref-muted); opacity: 1; }
 .opal-workspace .message.message--aqua { width: 100%; max-width: 100%; }
 .opal-workspace .message.message--aqua .message__bubble--aqua {
   width: 100%; max-width: 100%; padding: 8px 2px 12px;

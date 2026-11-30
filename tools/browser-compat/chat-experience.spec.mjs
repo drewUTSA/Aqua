@@ -46,11 +46,13 @@ const contrastSamples = page => page.locator(".message").evaluateAll(messages =>
   const rgba = value => { const values = value.match(/[\d.]+/g)?.map(Number); if (!values || values.length < 3) throw Error("unmeasurable_color"); return [...values.slice(0, 3), values[3] ?? 1]; };
   const over = (top, bottom) => top.slice(0, 3).map((channel, index) => channel * top[3] + bottom[index] * (1 - top[3]));
   const luminance = color => color.slice(0, 3).map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
-  return messages.flatMap(message => [...message.querySelectorAll(".markdown-response p, .status-mark, .answered-by, .message__bubble--user p, td, th, button, dt, dd")]).filter(node => node.getClientRects().length && node.textContent.trim()).map(node => {
+  const nodes = messages.flatMap(message => [...message.querySelectorAll(".markdown-response p, .status-mark, .answered-by, .message__bubble--user p, td, th, button, dt, dd")]);
+  nodes.push(document.querySelector('.opal-composer textarea'));
+  return nodes.filter(node => node && node.getClientRects().length && (node.matches('textarea') || node.textContent.trim())).map(node => {
     const chain = []; for (let ancestor = node; ancestor; ancestor = ancestor.parentElement) chain.unshift(ancestor);
     let background = [255, 255, 255]; for (const ancestor of chain) background = over(rgba(getComputedStyle(ancestor).backgroundColor), background);
-    const style = getComputedStyle(node), foreground = over(rgba(style.color), background), a = luminance(foreground), b = luminance(background);
-    return { element: node.tagName, className: node.className, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05), fontSize: parseFloat(style.fontSize) };
+    const placeholder = node.matches('textarea'), style = getComputedStyle(node, placeholder ? '::placeholder' : null), foreground = over(rgba(style.color), background), a = luminance(foreground), b = luminance(background);
+    return { element: node.tagName + (placeholder ? '::placeholder' : ''), className: node.className, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05), fontSize: parseFloat(style.fontSize) };
   });
 });
 

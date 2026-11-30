@@ -60,6 +60,7 @@ export async function optionalViewFailure(ctx, kind) {
 export async function selectedResultTableReset(ctx, submit) {
   if (typeof submit !== "function") throw Error("fixed_synthetic_submit_required");
   await submit("P08 chart table precision reset");
+  await ctx.clickText("Table", '.visual-pane [aria-label="Result view"] button');
   await ctx.waitFor("Boolean(document.querySelector('.visual-pane .financial-table__pagination'))", "first_paginated_result_ready");
   await ctx.clickText("Next rows", ".visual-pane button");
   await ctx.clickText("Show full precision", ".visual-pane button");
@@ -72,6 +73,7 @@ export async function selectedResultTableReset(ctx, submit) {
   await ctx.check("A newly selected result starts at page one with fresh sort and precision state", reset);
   await ctx.clickText("Next rows", ".visual-pane button");
   await ctx.evaluate("Array.from(document.querySelectorAll('.conversation .visual-result-open')).at(-2).click();true");
+  await ctx.clickText("Table", '.visual-pane [aria-label="Result view"] button');
   await ctx.waitFor("document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 1 of')", "earlier_result_table_state_reset");
   await ctx.check("Explicitly selecting an earlier owned result also resets table paging", "document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 1 of')");
   await ctx.screenshot("selected-result-table-reset");
