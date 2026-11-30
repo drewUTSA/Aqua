@@ -144,5 +144,7 @@ def admit_backend(web):
     try:
         single_backend(blob, image)
     except tarfile.TarError as exc:
-        raise ValueError("Employee package refused: unreadable backend archive") from exc
+        raise ValueError(
+            "Employee package refused: unreadable backend archive"
+        ) from exc
     return image, blob

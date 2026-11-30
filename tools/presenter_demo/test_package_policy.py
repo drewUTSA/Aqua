@@ -151,7 +151,7 @@ class PackagePolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity"):
                 policy.admit_backend(archive)
         with kit(image, blob[:512]) as archive:
-            with self.assertRaises((KeyError, tarfile.TarError)):
+            with self.assertRaisesRegex(ValueError, "unreadable backend archive"):
                 policy.admit_backend(archive)
 
 
