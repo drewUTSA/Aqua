@@ -111,3 +111,25 @@ test("single values stay legible at small width and text scaling without export 
   expect(await answer.locator("dt").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(28);
   await page.screenshot({ path: info.outputPath("scalar-mobile-scaled-after.png"), fullPage: true });
 });
+
+test("saved precision preferences remove a stale source-format mode without losing date formatting", async ({ page }) => {
+  env.fixture.queryMessage = "One dated amount returned.";
+  env.fixture.queryTables = [{ id: "result", title: "Dated amount", columns: [{ key: "date", label: "Date", type: "date" }, { key: "amount", label: "Amount", type: "number" }],
+    rows: [{ date: "2026-11-30", amount: 1.2345 }] }];
+  const answer = await submit(page, "Show the dated amount");
+  await expect(answer.getByText("Nov 30, 2026", { exact: true })).toBeVisible();
+  await answer.getByRole("button", { name: "Show full precision", exact: true }).click();
+  await expect(answer.getByText("2026-11-30", { exact: true })).toBeVisible();
+  if (!await page.getByRole("button", { name: "Account menu", exact: true }).isVisible()) await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.getByRole("button", { name: "Account menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  await page.getByLabel("Search settings", { exact: true }).fill("Number precision");
+  await page.getByLabel("Number precision", { exact: true }).selectOption("6");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(page.getByText("Account preferences saved.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Back to workspace", exact: true }).click();
+  await expect(answer.getByRole("button", { name: /Show full precision|Use display precision/ })).toHaveCount(0);
+  await expect(answer.getByText("Nov 30, 2026", { exact: true })).toBeVisible();
+  await expect(answer.getByText("1.2345", { exact: true })).toBeVisible();
+  expect(env.fixture.queryCount()).toBe(1);
+});

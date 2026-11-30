@@ -16,6 +16,7 @@ function TableContents({ table, preferences }) {
   const [sort, setSort] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [page, setPage] = useState(0), [fullPrecision, setFullPrecision] = useState(false);
+  const sourcePrecision = controls.precision && fullPrecision;
   const rows = useMemo(() => sortTableRows(table, sort), [sort, table]);
   const pageSize = preferences && [10, 25, 50].includes(preferences.table_page_size) ? preferences.table_page_size : Math.max(1, rows.length);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize)), currentPage = Math.min(page, pages - 1);
@@ -53,13 +54,13 @@ function TableContents({ table, preferences }) {
         {(controls.exportable || controls.precision) && <div className="financial-table__actions">
           {controls.exportable && <><button type="button" onClick={copyTable}>Copy table</button>
           <button type="button" onClick={downloadCsv}>Download CSV</button></>}
-          {controls.precision && <button type="button" aria-pressed={fullPrecision} onClick={() => setFullPrecision((value) => !value)}>{fullPrecision ? "Use display precision" : "Show full precision"}</button>}
+          {controls.precision && <button type="button" aria-pressed={sourcePrecision} onClick={() => setFullPrecision((value) => !value)}>{sourcePrecision ? "Use display precision" : "Show full precision"}</button>}
         </div>}
       </div>
       {(controls.exportable || controls.precision) && <p className="action-feedback" role="status" aria-live="polite">{feedback}</p>}
       {controls.scalar ? <dl className="result-fact">
         <dt>{table.columns[0].label}</dt>
-        <dd data-numeric={numericTypes.includes(table.columns[0].type)}>{fullPrecision && table.rows[0][table.columns[0].key] != null ? String(table.rows[0][table.columns[0].key]) : formatCell(table.rows[0][table.columns[0].key], table.columns[0], table, preferences)}</dd>
+        <dd data-numeric={numericTypes.includes(table.columns[0].type)}>{sourcePrecision && table.rows[0][table.columns[0].key] != null ? String(table.rows[0][table.columns[0].key]) : formatCell(table.rows[0][table.columns[0].key], table.columns[0], table, preferences)}</dd>
       </dl> : <div className="financial-table__scroll" tabIndex={0} role="region" aria-label={`${table.title || "Results"} table, scroll for more columns`}>
         <table>
           <thead><tr>{table.columns.map((column) => (
@@ -72,7 +73,7 @@ function TableContents({ table, preferences }) {
           ))}</tr></thead>
           <tbody>{visible.map((row, index) => (
             <tr key={`${table.id}-${index}`}>{table.columns.map((column) => (
-              <td key={column.key} data-numeric={numericTypes.includes(column.type)} title={row[column.key] == null ? undefined : String(row[column.key])}>{fullPrecision && row[column.key] != null ? String(row[column.key]) : formatCell(row[column.key], column, table, preferences)}</td>
+              <td key={column.key} data-numeric={numericTypes.includes(column.type)} title={row[column.key] == null ? undefined : String(row[column.key])}>{sourcePrecision && row[column.key] != null ? String(row[column.key]) : formatCell(row[column.key], column, table, preferences)}</td>
             ))}</tr>
           ))}</tbody>
         </table>
