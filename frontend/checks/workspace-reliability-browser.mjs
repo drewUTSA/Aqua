@@ -55,23 +55,25 @@ export async function optionalViewFailure(ctx, kind) {
   }
 }
 
-// Use a fresh P08 fixture and its two fixed 51-row answers. These are two of the
+// Use a fresh P08 fixture and its two fixed 26-row fractional answers. These are two of the
 // unchanged twelve fake jobs, never real provider work or a raised fixture cap.
 export async function selectedResultTableReset(ctx, submit) {
   if (typeof submit !== "function") throw Error("fixed_synthetic_submit_required");
-  await submit("P08 chart oversized");
+  await submit("P08 chart table precision reset");
+  await ctx.clickText("Table", '.visual-pane [aria-label="Result view"] button');
   await ctx.waitFor("Boolean(document.querySelector('.visual-pane .financial-table__pagination'))", "first_paginated_result_ready");
   await ctx.clickText("Next rows", ".visual-pane button");
   await ctx.clickText("Show full precision", ".visual-pane button");
   await ctx.evaluate("document.querySelector('.visual-pane .sort-button').click();true");
   await ctx.check("The first selected result has exercised page, sort and precision state", "document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 2 of')&&Boolean(document.querySelector('.visual-pane th[aria-sort=ascending]'))&&[...document.querySelectorAll('.visual-pane button')].some(el=>el.textContent==='Use display precision')");
-  await submit("P08 chart oversized");
+  await submit("P08 chart table precision reset");
   await ctx.waitFor("document.querySelectorAll('.conversation .visual-result-open').length>=2", "second_result_selected");
   const reset = "document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 1 of')&&!document.querySelector('.visual-pane th[aria-sort=ascending],.visual-pane th[aria-sort=descending]')&&[...document.querySelectorAll('.visual-pane button')].some(el=>el.textContent==='Show full precision')";
   await ctx.waitFor(reset, "new_result_table_state_reset");
   await ctx.check("A newly selected result starts at page one with fresh sort and precision state", reset);
   await ctx.clickText("Next rows", ".visual-pane button");
   await ctx.evaluate("Array.from(document.querySelectorAll('.conversation .visual-result-open')).at(-2).click();true");
+  await ctx.clickText("Table", '.visual-pane [aria-label="Result view"] button');
   await ctx.waitFor("document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 1 of')", "earlier_result_table_state_reset");
   await ctx.check("Explicitly selecting an earlier owned result also resets table paging", "document.querySelector('.visual-pane .financial-table__pagination').textContent.includes('Page 1 of')");
   await ctx.screenshot("selected-result-table-reset");

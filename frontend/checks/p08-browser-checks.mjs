@@ -11,7 +11,8 @@ function narrowTableActionsFit() {
   const bounds = table.getBoundingClientRect();
   const title = table.querySelector("h3").getBoundingClientRect();
   const buttons = [...table.querySelectorAll(".financial-table__actions button")];
-  return bounds.width > 0 && bounds.width < 500 && buttons.length === 3 && buttons.every(button => {
+  return bounds.width > 0 && bounds.width < 500 && buttons.length === 2 &&
+    buttons.map(button => button.textContent.trim()).join('|') === 'Copy table|Download CSV' && buttons.every(button => {
     const box = button.getBoundingClientRect();
     const label = button.firstChild;
     if (box.top < title.bottom - 1 || box.left < bounds.left || box.right > bounds.right + 1 ||

@@ -3,6 +3,7 @@
 .opal-workspace[data-theme] .opal-composer-wrap .opal-composer textarea {
   line-height: 1.6; min-height: 3.2em; max-height: max(3.2em, min(220px, 32dvh));
 }
+.opal-workspace[data-theme] .opal-composer-wrap .opal-composer textarea::placeholder { color: var(--pref-muted); opacity: 1; }
 .opal-workspace .message.message--aqua { width: 100%; max-width: 100%; }
 .opal-workspace .message.message--aqua .message__bubble--aqua {
   width: 100%; max-width: 100%; padding: 8px 2px 12px;
@@ -43,7 +44,7 @@
 }
 .opal-workspace .message .response-actions .answered-by { order: 1; margin-left: auto; margin-right: 0; opacity: 1; font-size: 12px; color: var(--color-muted); }
 .opal-workspace .message :is(.text-action, .financial-table__actions button, .financial-table__pagination button) {
-  min-height: 36px; padding: 7px 10px; font-size: 12px; line-height: 1.5;
+  min-height: 44px; padding: 7px 10px; font-size: 12px; line-height: 1.5;
   color: var(--color-muted); border-radius: 8px;
 }
 .opal-workspace .message .text-action { text-decoration: none; }
@@ -61,7 +62,7 @@
 .opal-workspace .message .financial-table__actions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .opal-workspace .message .financial-table :is(td, th) { font-size: calc(14px * var(--pref-text-scale, 1)); line-height: 1.6; }
 .opal-workspace .message .financial-table th { font-weight: 600; }
-.opal-workspace .message .financial-table .sort-button { min-height: 32px; font-size: 12px; }
+.opal-workspace .message .financial-table .sort-button { min-height: 44px; font-size: 12px; }
 .opal-workspace .message .financial-table.financial-table--scalar { border: 0; border-left: 2px solid var(--color-border); border-radius: 0; background: transparent; }
 .opal-workspace .message .financial-table--scalar .financial-table__heading { padding: 0 0 4px 16px; }
 .opal-workspace .message .financial-table--scalar .financial-table__heading h3 { color: var(--color-muted); font-size: 12px; }
