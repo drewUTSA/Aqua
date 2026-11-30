@@ -62,7 +62,10 @@ test("greeting is readable prose with a compact user bubble and no SQL or analyt
   await expect(answer.getByRole("status")).toContainText("Response copied");
   expect(await page.evaluate(() => window.__copiedResponse)).toBe(env.fixture.queryMessage);
   await noOverflow(page); await page.screenshot({ path: info.outputPath("greeting-after.png"), fullPage: true });
-  await page.reload(); await expect(page.getByText("Hi! What would you like to work on?", { exact: true })).toBeVisible();
+  await page.reload(); await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeVisible();
+  if (!await page.getByRole("button", { name: "hello", exact: true }).isVisible()) await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.getByRole("button", { name: "hello", exact: true }).click();
+  await expect(page.getByText("Hi! What would you like to work on?", { exact: true })).toBeVisible();
   await expect(page.getByText("PRIVATE_GREETING_QUERY", { exact: false })).toHaveCount(0);
 });
 
@@ -90,6 +93,9 @@ test("data controls work by keyboard and preserve source precision in safe expor
   const measurements = [];
   for (const theme of ["opal", "light"]) for (const contrast of ["standard", "increased"]) {
     await page.locator(".opal-workspace").evaluate((node, values) => { node.dataset.theme = values.theme; node.dataset.contrast = values.contrast; }, { theme, contrast });
+    // Theme controls have a short color transition. Measure the settled
+    // presentation without reducing the threshold or hiding permanent failures.
+    await expect.poll(async () => Math.min(...(await contrastSamples(page)).map(sample => sample.ratio)), { timeout: 2000 }).toBeGreaterThanOrEqual(4.5);
     const samples = await contrastSamples(page); measurements.push({ theme, contrast, samples });
     for (const sample of samples) expect(sample.ratio, `${theme}/${contrast} ${sample.element}.${sample.className}`).toBeGreaterThanOrEqual(4.5);
     await noOverflow(page);
