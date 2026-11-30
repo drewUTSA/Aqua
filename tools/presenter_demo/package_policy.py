@@ -17,11 +17,34 @@ LEGACY_IMAGES = {
     "sha256:851226a894078770e508605314418cf8233b5df104dbcbf3838a7dd132634988",
     "sha256:90d66cc37cb8ae3cce6552f4b06987e3271d03196c583647ca1c7be2feec401b",
 }
+NAMING_KEYS = frozenset(
+    {"io.containerd.image.name", "org.opencontainers.image.ref.name"}
+)
 
 
 def require(value, message):
     if not value:
         raise ValueError("Employee package refused: " + message)
+
+
+def metadata(raw):
+    """Digest-only exports must not assign names through alternate OCI metadata."""
+    value = json.loads(raw)
+    pending = [value]
+    count = 0
+    while pending:
+        current = pending.pop()
+        count += 1
+        require(count <= 4096, "metadata is too complex")
+        if isinstance(current, dict):
+            for key, child in current.items():
+                require(key.lower() not in NAMING_KEYS, "image naming metadata")
+                if key.lower() == "repotags":
+                    require(child is None or child == [], "image tag metadata")
+                pending.append(child)
+        elif isinstance(current, list):
+            pending.extend(current)
+    return value
 
 
 def single_backend(blob, image):
@@ -58,8 +81,8 @@ def single_backend(blob, image):
             json.loads(read("oci-layout")) == {"imageLayoutVersion": "1.0.0"},
             "OCI layout",
         )
-        index = json.loads(read("index.json"))
-        docker = json.loads(read("manifest.json"))
+        index = metadata(read("index.json"))
+        docker = metadata(read("manifest.json"))
         require(
             index["schemaVersion"] == 2
             and len(index["manifests"]) == 1
@@ -86,9 +109,9 @@ def single_backend(blob, image):
 
         selected = index["manifests"][0]
         require(selected["digest"] == image, "backend identity mismatch")
-        manifest = json.loads(get_blob(selected, "manifest.v1+json"))
+        manifest = metadata(get_blob(selected, "manifest.v1+json"))
         require(manifest["schemaVersion"] == 2, "OCI manifest version")
-        config = json.loads(get_blob(manifest["config"], "config.v1+json"))
+        config = metadata(get_blob(manifest["config"], "config.v1+json"))
         require(
             (
                 config["os"],

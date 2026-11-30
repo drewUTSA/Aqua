@@ -16,7 +16,9 @@ def raw_json(value):
     return json.dumps(value, sort_keys=True).encode()
 
 
-def fixture(*, two=False, tag=False, extra=False, corrupt=False, root=False):
+def fixture(
+    *, two=False, tag=False, extra=False, corrupt=False, root=False, naming=None
+):
     blobs = {}
 
     def blob(raw, kind):
@@ -28,30 +30,49 @@ def fixture(*, two=False, tag=False, extra=False, corrupt=False, root=False):
             "mediaType": policy.OCI + kind,
         }
 
+    def annotate(value, location):
+        if naming and naming[0] == location:
+            value["annotations"] = {naming[1]: "unrelated-product:latest"}
+        return value
+
     layer = blob(b"test layer (not executed)", "layer.v1.tar+gzip")
     config = blob(
         raw_json(
-            {
-                "os": "linux",
-                "architecture": "amd64",
-                "config": {
-                    "User": "0:0" if root else "1000:1000",
-                    "WorkingDir": "/app",
+            annotate(
+                {
+                    "os": "linux",
+                    "architecture": "amd64",
+                    "config": annotate(
+                        {
+                            "User": "0:0" if root else "1000:1000",
+                            "WorkingDir": "/app",
+                        },
+                        "runtime",
+                    ),
+                    "rootfs": {"type": "layers", "diff_ids": ["sha256:" + "f" * 64]},
                 },
-                "rootfs": {"type": "layers", "diff_ids": ["sha256:" + "f" * 64]},
-            }
+                "config",
+            )
         ),
         "config.v1+json",
     )
     manifest = blob(
-        raw_json({"schemaVersion": 2, "config": config, "layers": [layer]}),
+        raw_json(
+            annotate(
+                {"schemaVersion": 2, "config": config, "layers": [layer]}, "manifest"
+            )
+        ),
         "manifest.v1+json",
     )
     image = manifest["digest"]
+    annotate(manifest, "descriptor")
     files = {
         "oci-layout": raw_json({"imageLayoutVersion": "1.0.0"}),
         "index.json": raw_json(
-            {"schemaVersion": 2, "manifests": [manifest] * (2 if two else 1)}
+            annotate(
+                {"schemaVersion": 2, "manifests": [manifest] * (2 if two else 1)},
+                "index",
+            )
         ),
         "manifest.json": raw_json(
             [
@@ -108,6 +129,42 @@ def kit(image, blob, *, old=False, fallback=False, digest=None):
 
 
 class PackagePolicyTests(unittest.TestCase):
+    def test_oci_naming_annotations_refused_before_docker(self):
+        for location in ("index", "descriptor", "manifest", "config", "runtime"):
+            for key in policy.NAMING_KEYS:
+                with self.subTest(location=location, key=key):
+                    image, blob = fixture(naming=(location, key))
+                    with (
+                        kit(image, blob) as archive,
+                        mock.patch.object(run, "docker") as docker,
+                    ):
+                        with self.assertRaisesRegex(
+                            ValueError, "image naming metadata"
+                        ):
+                            run.images(archive, "opal")
+                        docker.assert_not_called()
+
+    def test_alternate_repo_tags_and_nested_naming_fields_refused(self):
+        for value in (
+            {"repoTags": ["unrelated-product:latest"]},
+            {
+                "config": {
+                    "Labels": {"io.containerd.image.name": "unrelated-product:latest"}
+                }
+            },
+            {
+                "manifests": [
+                    {
+                        "annotations": {
+                            "org.opencontainers.image.ref.name": "unrelated-product:latest"
+                        }
+                    }
+                ]
+            },
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                policy.metadata(raw_json(value))
+
     def test_exact_single_backend_admitted_without_commands(self):
         image, blob = fixture()
         with kit(image, blob) as archive, mock.patch.object(run, "docker") as docker:
