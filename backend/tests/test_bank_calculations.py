@@ -218,8 +218,14 @@ def test_weekly_liquidity_is_exact_and_discoverable(employee):
 
     assert "week" in PERIODS
     client, _ = employee
-    inputs = {"available_liquidity_usd": "1406.15", "projected_outflows_usd": "1522.07", "period": "week"}
+    inputs = {
+        "available_liquidity_usd": "1406.15",
+        "projected_outflows_usd": "1522.07",
+        "period": "week",
+    }
     r = client.post(BASE + "/calculations", json=body("liquidity_coverage", inputs))
     assert r.status_code == 200
     result = r.json()["calculation"]["result"]
-    assert result["surplus_or_shortfall_usd"] == "-115.92" and result["period"] == "week"
+    assert (
+        result["surplus_or_shortfall_usd"] == "-115.92" and result["period"] == "week"
+    )

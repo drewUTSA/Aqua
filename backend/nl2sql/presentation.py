@@ -132,9 +132,7 @@ def presentation_for(
         return fallback("ambiguous_units")
     # A supported shape cannot silently substitute for a specifically requested
     # incompatible chart family (heatmap/etc. remain table-accessible).
-    if re.search(
-        r"\b(?:scatter|histogram|heatmap|stacked)\b", answer.question, re.I
-    ):
+    if re.search(r"\b(?:scatter|histogram|heatmap|stacked)\b", answer.question, re.I):
         return fallback("unsupported_shape")
     requested = re.search(
         r"\b(bar|line)\s+(?:chart|plot|graph)\b", answer.question, re.I

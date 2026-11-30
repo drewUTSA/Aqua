@@ -8,7 +8,12 @@ reaches an older answer through this path. Delivery checks ownership again.
 
 from typing import Any
 
-from nl2sql.pie_chart import display_only_pie, measure_labels, pie_presentation, requests_pie
+from nl2sql.pie_chart import (
+    display_only_pie,
+    measure_labels,
+    pie_presentation,
+    requests_pie,
+)
 from workspace.database import one
 
 # How far back a "this data" referent may reach; mirrors the model context window.
@@ -51,7 +56,9 @@ def _previous_result(conn, job: dict, sequence: int) -> dict[str, Any] | None:
     return found["response"] if found else None
 
 
-def chart_followup_response(conn, job: dict, sequence: int, question: str) -> dict | None:
+def chart_followup_response(
+    conn, job: dict, sequence: int, question: str
+) -> dict | None:
     """A complete reply for a display-only pie follow-up, else None for normal analysis."""
     if not job.get("request_id") or sequence <= 1 or not requests_pie(question):
         return None
@@ -59,7 +66,9 @@ def chart_followup_response(conn, job: dict, sequence: int, question: str) -> di
     table = previous["tables"][0] if previous else None
     if not isinstance(table, dict):
         table, previous = None, {}
-    is_display_only, named = display_only_pie(question, measure_labels(table) if table else ())
+    is_display_only, named = display_only_pie(
+        question, measure_labels(table) if table else ()
+    )
     if not is_display_only:
         return None
     presentation, note = pie_presentation(

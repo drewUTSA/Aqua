@@ -204,6 +204,7 @@ test("a requested pie chart renders inside the answer with its table, legend and
   await noOverflow(page);
   await page.screenshot({ path: info.outputPath("pie-inline.png"), fullPage: true });
   await page.reload();
+  await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeVisible();
   const saved = page.getByRole("button", { name: /yes now make me a pi/ }).first();
   if (!await saved.isVisible()) await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await saved.click();

@@ -14,7 +14,13 @@ CATEGORY_RESULT = {
             "title": "Category totals",
             "columns": [
                 {"key": "category", "label": "Category", "type": "string"},
-                {"key": "total_amount", "label": "Total amount", "type": "currency", "currency": "CZK", "fractionDigits": 2},
+                {
+                    "key": "total_amount",
+                    "label": "Total amount",
+                    "type": "currency",
+                    "currency": "CZK",
+                    "fractionDigits": 2,
+                },
                 {"key": "percentage", "label": "Percentage", "type": "number"},
             ],
             "rows": [{"category": "C", "total_amount": 12000.0, "percentage": 100}],
@@ -52,15 +58,24 @@ def test_pie_followup_reuses_saved_result_without_model_or_query(categories):
     first = world.submit(alice, "Total amount by category")
     assert len(world.calls) == 1
     response, path = _follow(world, alice, first["chat"]["id"])
-    assert len(world.calls) == 1, "a chart-only follow-up must not call the model or database"
+    assert (
+        len(world.calls) == 1
+    ), "a chart-only follow-up must not call the model or database"
     assert response["sql"] == "" and "SELECT" not in str(response)
     chart = response["presentation"]["charts"][0]
-    assert chart["type"] == "pie" and chart["series"][0] == {"key": "total_amount", "label": "Total amount", "unit": "CZK"}
+    assert chart["type"] == "pie" and chart["series"][0] == {
+        "key": "total_amount",
+        "label": "Total amount",
+        "unit": "CZK",
+    }
     assert response["tables"][0]["rows"] == CATEGORY_RESULT["tables"][0]["rows"]
     assert "100%" in response["message"] and response["model"] == ""
     history = alice.get(path).json()["items"]
     assert history[-1]["response"]["presentation"] == response["presentation"]
-    assert all(item.get("response", {}) is None or item["response"].get("sql", "") == "" for item in history)
+    assert all(
+        item.get("response", {}) is None or item["response"].get("sql", "") == ""
+        for item in history
+    )
 
 
 def test_other_people_cannot_read_or_chart_the_saved_result(categories):
@@ -77,7 +92,12 @@ def test_new_population_goes_to_normal_analysis(categories):
     world = categories
     alice, _ = world.client("A")
     first = world.submit(alice, "Total amount by category")
-    _follow(world, alice, first["chat"]["id"], "make a pie chart of this data but only for March")
+    _follow(
+        world,
+        alice,
+        first["chat"]["id"],
+        "make a pie chart of this data but only for March",
+    )
     assert len(world.calls) == 2
 
 
@@ -87,4 +107,7 @@ def test_followup_without_a_saved_table_explains_instead_of_querying(world):
     assert first["response"]["tables"] == []
     response, _ = _follow(world, alice, first["chat"]["id"], "pie chart please")
     assert not world.calls
-    assert response["presentation"]["charts"] == [] and "Ask the data question first" in response["message"]
+    assert (
+        response["presentation"]["charts"] == []
+        and "Ask the data question first" in response["message"]
+    )

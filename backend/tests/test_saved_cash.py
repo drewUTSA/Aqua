@@ -52,7 +52,10 @@ def test_exact_source_terms(question, cash, outflows, window):
         ),
         (QUESTION.replace("this quarter", "over the next two weeks"), WINDOW_HINT),
         (QUESTION.replace("this quarter", "week to date"), WINDOW_HINT),
-        (QUESTION.replace("this quarter", "this week") + " And next month?", WINDOW_HINT),
+        (
+            QUESTION.replace("this quarter", "this week") + " And next month?",
+            WINDOW_HINT,
+        ),
         (QUESTION.replace("USD 3,092.28", "EUR 3,092.28"), CURRENCY_HINT),
         (QUESTION.replace("3,092.28", "3,092.28 nOk"), CURRENCY_HINT),
         (QUESTION.replace("USD 3,027.00", "USD -3,027.00"), AMOUNT_HINT),
@@ -367,34 +370,70 @@ def test_unmarked_historical_worksheet_excluded_while_dataset_query_remains(
 @pytest.mark.parametrize(
     ("question", "cash", "outflows", "window"),
     [
-        ("For this week, will available cash of USD 1,406.15 cover expected outflows of USD 1,522.07?", "1406.15", "1522.07", "this week"),
-        ("Weekly worksheet: available cash 8,240.50 USD, projected outflows 7,999.99 USD. Do we cover it?", "8240.50", "7999.99", "week"),
-        ("Next week, can USD 630.00 in available cash cover USD 630.00 of projected outflows?", "630.00", "630.00", "next week"),
+        (
+            "For this week, will available cash of USD 1,406.15 cover expected outflows of USD 1,522.07?",
+            "1406.15",
+            "1522.07",
+            "this week",
+        ),
+        (
+            "Weekly worksheet: available cash 8,240.50 USD, projected outflows 7,999.99 USD. Do we cover it?",
+            "8240.50",
+            "7999.99",
+            "week",
+        ),
+        (
+            "Next week, can USD 630.00 in available cash cover USD 630.00 of projected outflows?",
+            "630.00",
+            "630.00",
+            "next week",
+        ),
     ],
 )
 def test_weekly_window_terms(question, cash, outflows, window):
     terms = _terms(question)
     assert isinstance(terms, dict), terms
     assert terms["period"] == "week"
-    assert {key: terms[key] for key in ("cash", "outflows", "window")} == {"cash": cash, "outflows": outflows, "window": window}
+    assert {key: terms[key] for key in ("cash", "outflows", "window")} == {
+        "cash": cash,
+        "outflows": outflows,
+        "window": window,
+    }
 
 
 def test_weekly_and_other_windows_are_never_combined():
-    assert _terms("This week, available cash is USD 500.00 and next month's projected outflows are USD 400.00. Covered?") == WINDOW_HINT
+    assert (
+        _terms(
+            "This week, available cash is USD 500.00 and next month's projected outflows are USD 400.00. Covered?"
+        )
+        == WINDOW_HINT
+    )
 
 
 def test_weekly_review_confirmation_and_retry_through_chat(world, monkeypatch):
     employee, owner = world.client()
-    monkeypatch.setattr(world.analysis, "bank_policy", BankDemoPolicy(True, "none", ((owner, "analyst"),)))
-    review = world.submit(employee, "For this week, will available cash of USD 1,406.15 cover expected outflows of USD 1,522.07?")
+    monkeypatch.setattr(
+        world.analysis,
+        "bank_policy",
+        BankDemoPolicy(True, "none", ((owner, "analyst"),)),
+    )
+    review = world.submit(
+        employee,
+        "For this week, will available cash of USD 1,406.15 cover expected outflows of USD 1,522.07?",
+    )
     offer = review["response"]["bank_cash_review"]
-    assert "this week" in review["response"]["message"] and "bank_calculation" not in review["response"]
+    assert (
+        "this week" in review["response"]["message"]
+        and "bank_calculation" not in review["response"]
+    )
     assert not world.calls
     path = f"/api/v1/chats/{review['chat']['id']}/messages"
     body = world.body(offer["confirmation"])
     sent = employee.post(path, json=body)
     assert sent.status_code == 202 and world.analysis.tick()
-    saved = employee.get("/api/v1/analysis-requests/" + sent.json()["request"]["id"]).json()["response"]
+    saved = employee.get(
+        "/api/v1/analysis-requests/" + sent.json()["request"]["id"]
+    ).json()["response"]
     assert saved["bank_calculation"]["result"]["surplus_or_shortfall_usd"] == "-115.92"
     assert saved["bank_calculation"]["inputs"]["period"] == "week"
     assert employee.post(path, json=body).json()["response"] == saved
