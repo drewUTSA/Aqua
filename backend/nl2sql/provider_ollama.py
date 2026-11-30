@@ -16,6 +16,10 @@ from nl2sql.llm import (
     TIMEOUT,
 )
 
+# Ollama unloads an idle model after five minutes, so the first question after
+# a pause in a demo paid a full reload. Keep it resident between questions.
+KEEP_ALIVE = "30m"
+
 
 def complete(
     prompt: str,
@@ -34,6 +38,7 @@ def complete(
         "messages": messages,
         "stream": False,
         "think": settings.ollama_think,
+        "keep_alive": KEEP_ALIVE,
         "options": {**options, "seed": SEED, "num_ctx": NUM_CTX},
     }
     if json_schema is not None:
