@@ -1,0 +1,76 @@
+/* Conversation first: one quiet reading column, with data as a separate surface. */
+.message.message--aqua { width: 100%; max-width: 100%; }
+.message.message--aqua .message__bubble--aqua {
+  width: 100%; max-width: 100%; padding: 8px 2px 12px;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.message.message--aqua .message__bubble--aqua::before,
+.message.message--aqua .message__bubble--aqua::after { display: none; }
+.message.message--aqua .status-mark {
+  display: block; margin-bottom: 12px; color: var(--color-success);
+  font-size: 11px; font-weight: 700; letter-spacing: .12em;
+}
+.message.message--aqua .markdown-response {
+  max-width: 72ch; color: var(--color-text); font-size: calc(15px * var(--pref-text-scale, 1)); line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.message .markdown-response > :first-child { margin-top: 0; }
+.message .markdown-response > :last-child { margin-bottom: 0; }
+.message .markdown-response p { margin: 0 0 1em; }
+.message .markdown-response :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.3em 0 .5em; font-size: 1.1em; line-height: 1.4; letter-spacing: -.015em;
+}
+.message .markdown-response :is(ul, ol) { padding-left: 1.4em; margin: .6em 0 1em; }
+.message .markdown-response li + li { margin-top: .35em; }
+.message .markdown-response pre { max-width: 100%; overflow-x: auto; }
+.message.message--user .message__bubble--user {
+  width: fit-content; max-width: min(72%, 60ch); padding: 10px 15px;
+  border: 1px solid var(--color-border); border-radius: 17px 17px 5px 17px;
+  background: var(--color-bg-raised); box-shadow: none;
+  color: var(--color-text); font-size: calc(14px * var(--pref-text-scale, 1)); line-height: 1.6; overflow-wrap: anywhere;
+}
+.message.message--user .message__bubble--user::before,
+.message.message--user .message__bubble--user::after { display: none; }
+.message.message--user p { margin: 0; }
+.message .response-data { margin-top: 20px; }
+.message .response-actions {
+  justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 4px 12px;
+  margin-top: 14px; padding-top: 0; border: 0;
+}
+.message .response-actions .answered-by { margin-left: auto; font-size: 12px; color: var(--color-muted); }
+.message :is(.text-action, .financial-table__actions button, .financial-table__pagination button) {
+  min-height: 36px; padding: 7px 10px; font-size: 12px; line-height: 1.5;
+  color: var(--color-muted); border-radius: 8px;
+}
+.message .text-action { text-decoration: none; }
+.message button:hover { color: var(--color-text); }
+.message :is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-success); outline-offset: 3px;
+}
+.message .action-feedback:empty { display: none; }
+.message .financial-table {
+  max-width: 100%; margin-top: 12px; border: 1px solid var(--color-border);
+  border-radius: 12px; background: var(--color-bg); box-shadow: none; overflow: hidden;
+}
+.message .financial-table__heading { align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; padding: 14px 16px; }
+.message .financial-table__heading h3 { margin: 7px 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.message .financial-table__actions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.message .financial-table :is(td, th) { font-size: calc(14px * var(--pref-text-scale, 1)); line-height: 1.6; }
+.message .financial-table th { font-weight: 600; }
+.message .financial-table .sort-button { min-height: 32px; font-size: 12px; }
+.message .financial-table.financial-table--scalar { border: 0; border-left: 2px solid var(--color-border); border-radius: 0; background: transparent; }
+.message .financial-table--scalar .financial-table__heading { padding: 0 0 4px 16px; }
+.message .financial-table--scalar .financial-table__heading h3 { color: var(--color-muted); font-size: 12px; }
+.message .result-fact { margin: 0; padding: 0 16px 8px; }
+.message .result-fact dt { color: var(--color-muted); font-size: calc(14px * var(--pref-text-scale, 1)); line-height: 1.6; }
+.message .result-fact dd { margin: 4px 0 0; color: var(--color-text); font-size: calc(20px * var(--pref-text-scale, 1)); line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.message .result-fact dd[data-numeric="false"] { font-size: calc(16px * var(--pref-text-scale, 1)); }
+.opal-workspace[data-theme="light"] .message .status-mark { color: var(--pref-accent); }
+.opal-workspace[data-theme="light"] .message :is(button, a, [tabindex]):focus-visible { outline-color: var(--pref-accent); }
+@media (max-width: 600px) {
+  .message.message--user .message__bubble--user { max-width: 88%; }
+  .message.message--aqua .markdown-response { font-size: calc(14px * var(--pref-text-scale, 1)); line-height: 1.75; }
+  .message :is(.text-action, .financial-table__actions button, .financial-table__pagination button) { min-height: 44px; }
+  .message .response-actions .answered-by { width: 100%; margin-left: 0; }
+  .message .financial-table__heading { padding: 10px 12px; }
+}
