@@ -29,7 +29,7 @@ COUNTS = {"status": "passed", "tests": 80, "failures": 0, "errors": 0, "skipped"
 SUITES = {
     "protocol80": (80, "/checks/tools/checks/run_retirement_protocol.py"),
     "archival9": (9, "/checks/tools/checks/run_retirement_archival.py"),
-    "operator77": (77, "/checks/tools/checks/run_retirement_operator.py"),
+    "operator78": (78, "/checks/tools/checks/run_retirement_operator.py"),
     "fixtures36": (36, "/checks/tools/checks/run_retirement_fixture_guards.py"),
     "backups56": (56, "/checks/tools/checks/run_retirement_backup_models.py"),
     "signals48": (48, "/checks/tools/checks/run_retirement_signals.py"),
@@ -95,7 +95,7 @@ def prepared(data: bytes, suite: str = "protocol80") -> dict:
                 "password_blocklist_LICENSE.txt",
                 "password_blocklist_provenance.json",
             }
-            hba = suite == "operator77" and member.name == HBA
+            hba = suite == "operator78" and member.name == HBA
             client = suite == "backups56" and member.name == CLIENT_MANIFEST
             shared = member.name in MCP_SOURCE_NAMES
             if (
@@ -123,7 +123,7 @@ def prepared(data: bytes, suite: str = "protocol80") -> dict:
             names.add(member.name)
         if len(members) > 4096 or sum(member.size for member in members) > MAX_SOURCE:
             raise ValueError("native_source_member_denied")
-        if suite == "operator77" and HBA not in names:
+        if suite == "operator78" and HBA not in names:
             raise ValueError("native_operator_public_HBA_required")
         if suite == "backups56" and CLIENT_MANIFEST not in names:
             raise ValueError("native_backup_public_manifest_required")
@@ -151,7 +151,7 @@ def suite_source(suite: str) -> bytes:
     """Add only each closed suite's exact bounded public metadata input."""
     suite_spec(suite)
     data = source_archive()
-    extra = {"operator77": HBA, "backups56": CLIENT_MANIFEST}.get(suite)
+    extra = {"operator78": HBA, "backups56": CLIENT_MANIFEST}.get(suite)
     if extra is None:
         return data
     prepared(data)
@@ -335,8 +335,8 @@ def result_counts(log: bytes, suite: str = "protocol80") -> dict:
                     "native_exact9_not_passed"
                     if suite == "archival9"
                     else (
-                        "native_exact77_not_passed"
-                        if suite == "operator77"
+                        "native_exact78_not_passed"
+                        if suite == "operator78"
                         else (
                             "native_exact36_not_passed"
                             if suite == "fixtures36"
