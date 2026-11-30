@@ -20,7 +20,7 @@ import tarfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-IMAGE = "sha256:80c8f040c14cb37449bec0c68b1ac66d684bb2f7467a7318fba562d830a8ec12"
+IMAGE = "sha256:b0cf7180713568a881d698c87c61542a4965f958910697a49d50e2085921755d"
 RUN = re.compile(r"aqua-retirement-host-[a-f0-9]{24}\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
 MAX_ARCHIVE = 193 * 1024 * 1024

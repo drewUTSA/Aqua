@@ -1,7 +1,7 @@
 """Pinned application image and compiled file digests for the native recovery rehearsal."""
 
-IMAGE = "sha256:80c8f040c14cb37449bec0c68b1ac66d684bb2f7467a7318fba562d830a8ec12"
-MANIFEST_SHA256 = "414a3587b8ef4f4a93e856989d5386ce8bc71a258e5e0ae3d80d8e8e9411d621"
+IMAGE = "sha256:b0cf7180713568a881d698c87c61542a4965f958910697a49d50e2085921755d"
+MANIFEST_SHA256 = "b262e1babdc8606f5a2d667eb9f469e0deaa4b715dacdd9ef833d5cdf158b79a"
 RUNTIME_FILES = {
     "account/__init__.py": "4d300929fcb6d0c0e3a6b92377bfd4648fc336a8ad2bfb3e962d810b3b6f55e0",
     "account/action_contracts.py": "be3becba0a54378a847efdaa76cc833e3b780df3658c90d30f86a7852232a397",
@@ -31,12 +31,13 @@ RUNTIME_FILES = {
     "account/security_router.py": "764a81683d11474a83dee345a175bff1b1b5807102da294fb16c7c90a027f3f5",
     "analysis/__init__.py": "21a91f22d295d99c41c27c747729a2c864a0bc0713a339d256fb911da1794d2f",
     "analysis/admission.py": "5fe6d6b1f483d6d8a973bd2fefed68212a56bbe6c263bafc028d10b67c68ba3e",
+    "analysis/chart_followup.py": "be476a7ace09d7ba470fa5cff2f54bca5bc4a274ea2b9153c6f8c2474a09b120",
     "analysis/child.py": "85ceefcbd280ca24b166a5a7635ab31878e70653086439cff354b7c4bb5cd4ec",
     "analysis/child_payload.py": "8eb7372fae6e810f80d1bf9797eb29bae105742d2294aad696ee60f7b155ea16",
     "analysis/context.py": "a985b5de6d44a9e34d8383cfa964681da89fcbdec0d410a2e37f36539443e91f",
     "analysis/conversation.py": "801257dfe895b00cfb72bda9c4a429bb28999368bcef15ea1149860c6a4264f9",
     "analysis/dependencies.py": "ff1e32d581e22ba1d86a203fedb58c9f6a4e7550f884f7121b9e9888917832a6",
-    "analysis/dispatch.py": "38fc00c6925553fc5086a269ffaccd54aedf9dcdfa75d2ce6b310dbf1a5a12b7",
+    "analysis/dispatch.py": "970c86a4f2ef2430b474ffa477aeb888dbdd7665ab92c4cf73a80380737b7286",
     "analysis/engine.py": "df8977a4ce2d12699ae5f62cb4513924dd375216d4a5746548055c633f98a2dc",
     "analysis/events.py": "35d6cb6f4bdfd792d3774fef1297baa31e133feb7d455d8033f81e545ecdbfe0",
     "analysis/lifecycle.py": "faed00739c6865b1f13476795086079edf9cd99034e73e2771b7f4b62fa3a3c3",
@@ -85,7 +86,7 @@ RUNTIME_FILES = {
     "auth/store.py": "c03948eef3ca7a47de192d450e18be1aafde40a8faf49a73ad5cdada37460ec6",
     "bank_demo/__init__.py": "5c8af141a4e035d06af3f434fbcba33fe7864a07564935996bd25fce351da968",
     "bank_demo/calculations.py": "b74e1684c2a588aee4397db6826e0553b0095a2dba7d03d2de04bf3ca9d22a31",
-    "bank_demo/cash_chat.py": "c6a8cc3cf61d3ebd0db7f6196b99d8c5fc17c785905c203a8ceb9792954c7e3b",
+    "bank_demo/cash_chat.py": "62116da337832aeda11f3999087e20b7aa17f51c2a2a4ae260cd6c955e739c25",
     "bank_demo/cash_intent.py": "ac200479ea1e0f6328d8caf9f706fe990023e395c00e185793dce2d9ccdaff1c",
     "bank_demo/policy.py": "8d5dd8dd57758eaf6b2fe4aff04cb79c0654e194d388100ba0b67cb0798df5d6",
     "bank_demo/requirements.py": "71b89cfa4e51540a8d405cd0e6a60a55e9c0b47fe85d95868735e4038c1e049c",
@@ -120,7 +121,7 @@ RUNTIME_FILES = {
     "main.py": "45735ecac71ea3c63ff9811a3506a58e9c4aa635f45a12b9e9e9f3b166c052b9",
     "mcp_demo/__init__.py": "10641412ed8d7dda80a2f7713cd9083d62acbd73c9de682b5d40ab1c582c0ce9",
     "mcp_demo/data.py": "0213446283991323991cf18019efc8f3d81e243ea79266677b3426a03bcf7150",
-    "mcp_demo/finance.py": "ba39e5383b650db76911f9b0a926b6ef8743af7c1ce67a11abcf35ea496d3548",
+    "mcp_demo/finance.py": "1ac02d1bc70e260b2d8ec34a4ca94721eb823d992be4d61943d03220a8227423",
     "mcp_demo/guidance.py": "9869fe6ad2ea1bdaaab091d7f73c77a7d3a3cd04b0e3556c138f939ab1a0f906",
     "mcp_demo/protocol.py": "053b5c59dc579ad2b19f8d4a1620165cd1bae20bcfca51767ce3d9ffefa454a0",
     "mcp_demo/reports.py": "cf6bef246cd29eeac50dd6a2669151e405829996c9a464632e9b57c3c9b74868",
@@ -154,10 +155,11 @@ RUNTIME_FILES = {
     "nl2sql/grouped_rank.py": "27fedb153948ab0d97c3041cbec5e830d7f7907d43ab03347178950691611d47",
     "nl2sql/llm.py": "337fb762979b364d01c2073f4879d2ae89ed280668ac41a0763b8360a88dfdea",
     "nl2sql/metadata_policy.py": "1ce5b1bc56eb616c81fe96f5c2323745453228450db46e584efecf9633008905",
+    "nl2sql/pie_chart.py": "76edea4d74cd78c964696194fe129264435b9dbae76f65783a139b60e219db04",
     "nl2sql/pipeline.py": "54774b9c832d3bdde1f79b83a82fa342366202cd084d711821c0aee465d504f5",
-    "nl2sql/presentation.py": "0460251cd7a98cbad9fbf04915efc63b99e4fcdbb0d78727f1077f957c5395e0",
+    "nl2sql/presentation.py": "70542e0d51faa1932fa2a9c3bace19c7b46e60dcf193c0b08f134686722f4925",
     "nl2sql/provider_gemini.py": "b67b8753d2d02d9d5b0f938819eda41d68917fcf31f0d7d52dfcc2fed993578c",
-    "nl2sql/provider_ollama.py": "116affd448e9a0ac2d2c743f191ea6920f0848c74b758efbad863fedaeb04d41",
+    "nl2sql/provider_ollama.py": "fc26d79c9f367826b2c8d8205324aa15ebf261f675d3b2a9b9608e1320e29a15",
     "nl2sql/query_service.py": "6fa51f55ee62a58093a1e3db8b227859c595d8cf04347b4d88434b7eb5f43e9f",
     "nl2sql/relations.py": "9f7a29357dd35201f7e0b7ccd4002de84d02ecc8112c5d1ffb81e501a8a21694",
     "nl2sql/response.py": "76523d8b9d2a7a18175afe58df8461812a0b30277bc9c0bc78d40c260b8d8dcf",

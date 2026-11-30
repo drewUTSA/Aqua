@@ -21,15 +21,15 @@ from pathlib import Path
 from prepare_retirement_stage import checked_archive, full_source, put, stage
 from bank_demo_sources import CORE_SOURCES
 
-IMAGE = "sha256:80c8f040c14cb37449bec0c68b1ac66d684bb2f7467a7318fba562d830a8ec12"
+IMAGE = "sha256:b0cf7180713568a881d698c87c61542a4965f958910697a49d50e2085921755d"
 POSTGRES = (
     "postgres@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826"
 )
 HBA_SHA256 = "a9efd9abbd930abd4914dd4fbd1c87f4dd1e7363549f5ed96d3daa48c8be1dc1"
 RUNTIME_MANIFEST_SHA256 = (
-    "414a3587b8ef4f4a93e856989d5386ce8bc71a258e5e0ae3d80d8e8e9411d621"
+    "b262e1babdc8606f5a2d667eb9f469e0deaa4b715dacdd9ef833d5cdf158b79a"
 )
-APP_MANIFEST_SHA256 = "ffe5a75de401eb4f84dab34b521ddf273f9c4728a99ff477c2b5bf642156f976"
+APP_MANIFEST_SHA256 = "03d12c402baa548842c67a3dc958695baec0ce39499399eafcf1e0320af5a83f"
 LOCK_SHA256 = "cad37d805664670589892c601592623d3a2b73e7c80147e3b7695e2a113339a7"
 LOCK_BYTES = 88598
 BASE = Path("/srv/bank-ai/.check-results")
@@ -375,7 +375,7 @@ class Rehearsal:
             }
         )
         if (
-            len(self.runtime_files) != 256
+            len(self.runtime_files) != 258
             or hashlib.sha256(canonical(self.runtime_files)).hexdigest()
             != APP_MANIFEST_SHA256
         ):
