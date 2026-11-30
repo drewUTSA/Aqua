@@ -23,7 +23,14 @@ from typing import Any
 MAX_PIE_SLICES = 12
 _MEASURE_TYPES = frozenset({"number", "currency", "percentage"})
 
-_PIE = re.compile(r"\b(?:pie|pi)[\s-]*(?:charts?|graphs?|plots?|diagrams?)\b|\bpie\b", re.I)
+# "pie" alone can be food, so a bare pie must read as a display ("as a pie",
+# "make it a pie") at the end of a clause.
+_PIE = re.compile(
+    r"\b(?:pie|pi)[\s-]*(?:charts?|graphs?|plots?|diagrams?)\b"
+    r"|\b(?:a|an)\s+pie\b(?=\s*(?:$|[.!?,;]|(?:of|for|from|with|instead|please|now|too)\b))",
+    re.I,
+)
+_NOT_PIE = re.compile(r"\b(?:not|no|without|don't|do not|never|instead of)\b(?:\s+\w+){0,3}\s+(?:pie|pi)\b", re.I)
 
 # Leading acknowledgements and courtesies a follow-up may open with.
 _LEAD = (
@@ -59,7 +66,7 @@ def requests_pie(question: str) -> bool:
     if not isinstance(question, str):
         return False
     # "pi" alone is a number, so it only counts when a chart word follows it.
-    return bool(_PIE.search(question))
+    return bool(_PIE.search(question)) and not _NOT_PIE.search(question)
 
 
 def _normalized(question: str) -> str:
@@ -79,9 +86,10 @@ def display_only_pie(question: str, measure_labels: tuple[str, ...] = ()) -> tup
     named = None
     for label in sorted(measure_labels, key=len, reverse=True):
         candidate = _normalized(label)
-        if candidate and re.search(rf"\b{re.escape(candidate)}\b", text):
+        # Lookarounds, not \b: a label can end in punctuation, as in "Amount (USD)".
+        if candidate and re.search(rf"(?<!\w){re.escape(candidate)}(?!\w)", text):
             named = label
-            text = re.sub(rf"\b(?:the\s+)?{re.escape(candidate)}\b", "the data", text, count=1)
+            text = re.sub(rf"(?<!\w)(?:the\s+)?{re.escape(candidate)}(?!\w)", "the data", text, count=1)
             break
     return bool(_DISPLAY_ONLY.fullmatch(text + " ")), named
 
@@ -198,7 +206,8 @@ def pie_presentation(
         )
     if sum(values) <= 0:
         return _fallback(intent, "unsupported_shape"), "Every value is zero, so there are no shares to chart."
-    if any(not all(isinstance(name, str) and name for name in pair) for pair in names) or len(set(names)) != len(names):
+    stripped = [tuple(name.strip() if isinstance(name, str) else "" for name in pair) for pair in names]
+    if any(not all(pair) for pair in stripped) or len(set(stripped)) != len(stripped):
         return _fallback(intent, "invalid_axis"), (
             "Some category names are blank or repeated, so the slices would be ambiguous. The table shows every row."
         )

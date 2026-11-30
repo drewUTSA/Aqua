@@ -51,6 +51,7 @@ def test_exact_source_terms(question, cash, outflows, window):
             WINDOW_HINT,
         ),
         (QUESTION.replace("this quarter", "over the next two weeks"), WINDOW_HINT),
+        (QUESTION.replace("this quarter", "week to date"), WINDOW_HINT),
         (QUESTION.replace("this quarter", "this week") + " And next month?", WINDOW_HINT),
         (QUESTION.replace("USD 3,092.28", "EUR 3,092.28"), CURRENCY_HINT),
         (QUESTION.replace("3,092.28", "3,092.28 nOk"), CURRENCY_HINT),

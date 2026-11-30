@@ -83,5 +83,6 @@ test("a single week is a supported window; mixed or plural weeks still ask", () 
   assert.equal(weekly?.hint, undefined);
   assert.equal(weekly?.amounts?.length, 2);
   assert.match(cashContinuation("This week compare USD 500 in available cash with next month's USD 400 in projected outflows.")?.hint || "", /single day, week/);
+  assert.match(cashContinuation("Week to date compare USD 500 in available cash with USD 400 in projected outflows.")?.hint || "", /single day, week/);
   assert.match(cashContinuation("Over the next two weeks compare USD 500 in available cash with USD 400 in projected outflows.")?.hint || "", /single day, week/);
 });

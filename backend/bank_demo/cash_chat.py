@@ -153,7 +153,7 @@ def _window(text):
         if re.fullmatch(pattern, label.split()[-1])
     }
     if len(classes) != 1 or re.search(
-        r"\b(?:weeks|days|months|years|quarters|ytd|periods|different|another period|prior period|next period)\b",
+        r"\b(?:weeks|days|months|years|quarters|ytd|wtd|week to date|periods|different|another period|prior period|next period)\b",
         text,
     ):
         return None

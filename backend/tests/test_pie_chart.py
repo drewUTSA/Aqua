@@ -129,3 +129,20 @@ def test_too_many_slices_offers_an_alternative():
 def test_invalid_saved_tables_fail_safely(value):
     presentation, _ = pie_presentation(value, {}, intent="explicit")
     assert presentation["charts"] == []
+
+
+def test_whitespace_only_labels_are_blank():
+    rows = [{"category": " ", "total_amount": 1, "percentage": 1}, {"category": "  ", "total_amount": 2, "percentage": 1}]
+    presentation, note = pie_presentation(table(rows), {}, intent="explicit")
+    assert presentation["charts"] == [] and "blank" in note
+
+
+def test_label_ending_in_punctuation_can_be_named():
+    priced = {"key": "amount_usd", "label": "Total amount (USD)", "type": "currency", "currency": "USD"}
+    saved = table([{"category": "A", "amount_usd": 5, "transactions": 2}], (CATEGORY, priced, COUNT))
+    assert display_only_pie("pie chart of total amount (USD)", measure_labels(saved)) == (True, "Total amount (USD)")
+
+
+@pytest.mark.parametrize("question", ["spend by category, not as a pie", "which bakeries sell a pie crust", "how many pie orders"])
+def test_food_or_refused_pies_are_not_chart_requests(question):
+    assert not requests_pie(question)

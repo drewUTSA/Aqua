@@ -72,7 +72,11 @@ def presentation_for(
     if requests_pie(answer.question):
         tables = response.get("tables", [])
         table = tables[0] if len(tables) == 1 else None
-        return pie_presentation(table, metadata, intent="explicit")[0]
+        presentation, note = pie_presentation(table, metadata, intent="explicit")
+        if not presentation["charts"]:
+            # Say why no pie was drawn instead of leaving a bare table.
+            response["message"] = f"{response.get('message') or ''}\n\n{note}".strip()
+        return presentation
     if intent == "text":
         return fallback("ordinary_text", "summary")
     if not answer.rows:
