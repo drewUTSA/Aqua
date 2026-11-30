@@ -31,6 +31,17 @@ const submit = async (page, question) => {
   await expect(answer).toBeVisible(); return answer;
 };
 const noOverflow = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+const readable = async locator => {
+  await locator.scrollIntoViewIfNeeded();
+  await expect.poll(() => locator.evaluate(node => {
+    const rect = node.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + Math.min(rect.height / 2, 20);
+    const top = document.elementFromPoint(x, y);
+    return Boolean(top && (node === top || node.contains(top)));
+  })).toBe(true);
+};
+const attachLayout = async (page, info, stage) => info.attach(`layout-${stage}`, { body: JSON.stringify(await page.evaluate(() => Object.fromEntries([
+  ".opal-main", ".chat-route", ".visual-workspace", ".opal-chat", ".workspace-history-controls", ".conversation", ".conversation__scroll", ".conversation__messages", ".opal-composer-wrap"
+].map(selector => { const node = document.querySelector(selector), rect = node?.getBoundingClientRect(), style = node && getComputedStyle(node); return [selector, node ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, scrollTop: node.scrollTop, display: style.display, flex: style.flex, overflowY: style.overflowY } : null]; }))), null, 2), contentType: "application/json" });
 const contrastSamples = page => page.locator(".message").evaluateAll(messages => {
   const rgba = value => { const values = value.match(/[\d.]+/g)?.map(Number); if (!values || values.length < 3) throw Error("unmeasurable_color"); return [...values.slice(0, 3), values[3] ?? 1]; };
   const over = (top, bottom) => top.slice(0, 3).map((channel, index) => channel * top[3] + bottom[index] * (1 - top[3]));
@@ -61,8 +72,13 @@ test("greeting is readable prose with a compact user bubble and no SQL or analyt
   await copy.focus(); await expect(copy).toBeFocused(); await page.keyboard.press("Enter");
   await expect(answer.getByRole("status")).toContainText("Response copied");
   expect(await page.evaluate(() => window.__copiedResponse)).toBe(env.fixture.queryMessage);
+  await attachLayout(page, info, "greeting-before-scroll");
+  await readable(answer.locator(".markdown-response p").last());
   await noOverflow(page); await page.screenshot({ path: info.outputPath("greeting-after.png"), fullPage: true });
-  await page.reload(); await expect(page.getByText("Hi! What would you like to work on?", { exact: true })).toBeVisible();
+  await page.reload(); await expect(page.getByRole("button", { name: "Quick switch", exact: true })).toBeVisible();
+  if (!await page.getByRole("button", { name: "hello", exact: true }).isVisible()) await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.getByRole("button", { name: "hello", exact: true }).click();
+  await expect(page.getByText("Hi! What would you like to work on?", { exact: true })).toBeVisible();
   await expect(page.getByText("PRIVATE_GREETING_QUERY", { exact: false })).toHaveCount(0);
 });
 
@@ -86,10 +102,14 @@ test("data controls work by keyboard and preserve source precision in safe expor
   const downloaded = page.waitForEvent("download"); await answer.getByRole("button", { name: "Download CSV", exact: true }).click();
   const download = await downloaded, csv = await readFile(await download.path(), "utf8");
   expect(csv).toContain('"240.1244"'); expect(csv).toContain("'=SUM(1,1)"); expect(csv).not.toContain("PRIVATE_ANALYTICAL_QUERY");
+  await readable(answer.locator("tbody td").last());
   await noOverflow(page); await page.screenshot({ path: info.outputPath("data-after.png"), fullPage: true });
   const measurements = [];
   for (const theme of ["opal", "light"]) for (const contrast of ["standard", "increased"]) {
     await page.locator(".opal-workspace").evaluate((node, values) => { node.dataset.theme = values.theme; node.dataset.contrast = values.contrast; }, { theme, contrast });
+    // Theme controls have a short color transition. Measure the settled
+    // presentation without reducing the threshold or hiding permanent failures.
+    await expect.poll(async () => Math.min(...(await contrastSamples(page)).map(sample => sample.ratio)), { timeout: 2000 }).toBeGreaterThanOrEqual(4.5);
     const samples = await contrastSamples(page); measurements.push({ theme, contrast, samples });
     for (const sample of samples) expect(sample.ratio, `${theme}/${contrast} ${sample.element}.${sample.className}`).toBeGreaterThanOrEqual(4.5);
     await noOverflow(page);
@@ -109,7 +129,29 @@ test("single values stay legible at small width and text scaling without export 
   await page.locator(".opal-workspace").evaluate(node => node.style.setProperty("--pref-text-scale", "2"));
   await noOverflow(page); await expect(answer.locator("dl")).toBeVisible();
   expect(await answer.locator("dt").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(28);
+  await attachLayout(page, info, "scaled-before-scroll");
+  await readable(answer.locator("dd"));
+  expect(await page.locator(".opal-chat").evaluate(node => getComputedStyle(node).gridRowStart)).toBe("1");
   await page.screenshot({ path: info.outputPath("scalar-mobile-scaled-after.png"), fullPage: true });
+  const draft = page.getByLabel("Ask AQUA about your financial data", { exact: true });
+  const geometry = await draft.evaluate(node => {
+    const style = getComputedStyle(node);
+    return { font: parseFloat(style.fontSize), line: parseFloat(style.lineHeight), height: node.clientHeight };
+  });
+  expect(geometry.font).toBeGreaterThanOrEqual(32);
+  expect(geometry.line).toBeGreaterThanOrEqual(geometry.font * 1.5);
+  expect(geometry.height + 1).toBeGreaterThanOrEqual(geometry.line * 2);
+  await draft.fill("Review the totals.\nKeep each period separate.\nExplain the difference.");
+  await readable(draft);
+  await draft.press("ControlOrMeta+End");
+  await expect.poll(() => draft.evaluate(node => node.scrollTop + node.clientHeight >= node.scrollHeight - 2)).toBe(true);
+  const send = page.getByRole("button", { name: "Send message", exact: true });
+  await readable(send); await expect(send).toBeEnabled();
+  await noOverflow(page); await page.screenshot({ path: info.outputPath("composer-mobile-scaled-multiline.png"), fullPage: true });
+  await send.click();
+  await expect(page.locator("[data-answer-complete]")).toHaveCount(2);
+  expect(env.fixture.queryCount()).toBe(2);
+  await readable(page.locator("[data-answer-complete]").last().locator("dd"));
 });
 
 test("saved precision preferences remove a stale source-format mode without losing date formatting", async ({ page }) => {
