@@ -7,6 +7,7 @@ from nl2sql.answer_size import AnswerSize
 from nl2sql.display import header
 from nl2sql.group_rank_language import Ranking, parse
 from nl2sql.metadata_policy import BANK_TABLES, COMMENTS
+from nl2sql.rank_row_filters import RowFilter, filtered_question
 from nl2sql.schema import Column, Schema, Table
 from nl2sql.validate import HIDDEN_COLUMNS
 
@@ -224,12 +225,46 @@ class CompiledRanking:
     size: AnswerSize
 
 
+def _row_filters(
+    filters: tuple[RowFilter, ...], binding: Binding, bank: bool
+) -> str | None:
+    """A filter cannot widen its source or borrow an ambiguous catalog label."""
+    terms = []
+    table = binding.table
+    sources = _table_labels(table.name, bank)
+    for item in filters:
+        fields = [
+            column
+            for column in table.columns
+            if item.field.replace("_", " ")
+            in _qualified(_column_labels(table, column, bank), sources)
+        ]
+        if len(fields) != 1:
+            return None
+        column = fields[0]
+        if (
+            _type(column) not in _NUMERIC
+            or not _IDENTIFIER.fullmatch(column.name)
+            or (table.name, column.name) in HIDDEN_COLUMNS
+        ):
+            return None
+        terms.append(f'"{column.name}" {item.operator} {item.value}')
+    return " WHERE " + " AND ".join(terms) if terms else ""
+
+
 def compile_grouped_rank(
     question: str, schema: Schema, selected: tuple[str, ...]
 ) -> CompiledRanking | None:
-    intent = parse(question)
+    filtered = filtered_question(question)
+    if filtered is None:
+        return None
+    ranking_question, filters = filtered
+    intent = parse(ranking_question)
     binding = _bind(intent, schema, selected) if intent else None
     if not binding:
+        return None
+    population = _row_filters(filters, binding, schema.allowed_tables == BANK_TABLES)
+    if population is None:
         return None
     measure = binding.measure
     outputs = {
@@ -287,7 +322,7 @@ def compile_grouped_rank(
     display_order = ", ".join(f"ranked.{term}" for term in order)
     sql = (
         f'WITH grouped_values AS (SELECT "{binding.group.name}" AS group_key, {aggregate} AS score '
-        f'FROM public."{binding.table.name}" GROUP BY "{binding.group.name}"), '
+        f'FROM public."{binding.table.name}"{population} GROUP BY "{binding.group.name}"), '
         f"ranked AS (SELECT group_key, score, {function}() OVER (ORDER BY {membership_order}) AS position FROM grouped_values) "
         f"SELECT {projection} FROM ranked WHERE ranked.position <= {intent.rows} ORDER BY {display_order}"
     )

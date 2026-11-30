@@ -621,3 +621,28 @@ active/reviewed/superseded provenance and requires source review for promotion.
 The separately typed feature policy defaults off. UI integration, complete
 current-image checks and release qualification are separate checkpoints; the
 rejected fine-tuned adapter and existing server model configuration stay unchanged.
+
+## November 30: compile complete tied rankings before model generation
+
+The grouped-ranking compiler answers an ordinary first-turn question directly
+when it consumes the whole request and binds one authorized fact source, group
+and measure without ambiguity. It is used only for peer-preserving rankings, so
+every first-place and cutoff tie is kept, and rank membership stays separate
+from presentation order. An explicitly scoped `From <source> where <conditions>,
+<ranking>` form may add up to three numeric comparisons or inclusive ranges,
+consumed completely, bound to unique visible numeric columns on that source and
+applied before aggregation. Zero is an ordinary value; decimal literals have a
+fixed lexical bound.
+
+Filters it cannot bind, joins, dates, unrecognized connectors or trailing
+clauses, and contextual follow-ups delegate the entire original question to the
+existing planner; no shortened question is sent to the model. Every compiled
+query still passes the SQL validator and existing worker limits, and turning
+off answer-size rules turns this path off.
+
+Alternative considered: the private development candidate also changed the
+model reply schema to return a missing-source phrase. That part failed its
+independent missing-source gate and changes the provider contract, so it is not
+included here; the existing missing-source behaviour and all model and provider
+settings are unchanged. Offline and fixture-database tests prove mechanical
+contracts only; they do not establish ordinary-model language accuracy.
