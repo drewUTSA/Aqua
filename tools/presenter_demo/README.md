@@ -25,6 +25,12 @@ Use 64-bit Windows, CPython 3.12 x64, Mozilla Firefox x64 installed under Progra
 
 The website and both databases stay on this computer. The local Firefox profile trusts the temporary certificate for this session. The guided ranking and built-in analyst reports work offline. Screen sharing works from this PC. Separate viewer devices require the prepared private HTTPS environment described in the sales presenter guide.
 
+This launcher requires the current employee package with exactly one approved
+backend. It rejects historical bundles containing a fallback before loading
+images. A failed startup remains stopped; it never switches to an older backend.
+Obtain a newly qualified package to recover. Keep the independent ZIP checksum
+with the delivery record: these integrity checks do not authenticate a publisher.
+
 ## Enable open-ended questions
 
 To run regular analytics chat on this PC, use Aqua's selected Qwen 3 8B model. If you already have this model, use the local directory that contains its `blobs` and `manifests` folders. On standard Windows Ollama installations this is `$env:USERPROFILE\.ollama\models`. To populate a missing model, install Ollama for Windows and run `ollama pull qwen3:8b`. The model download is about 5.2 GB. [Ollama Qwen 3 8B release](https://ollama.com/library/qwen3:8b) · [Ollama storage locations](https://docs.ollama.com/faq)
