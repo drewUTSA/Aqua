@@ -71,8 +71,9 @@ function Composer({ chat, auth, preferences, inputRef, focusRequest, active, vis
     const resize = () => {
       node.style.height = "auto";
       const twoLines = parseFloat(getComputedStyle(node).lineHeight) * 2;
+      const minimum = active ? twoLines : Math.max(twoLines, 72);
       const limit = Math.max(twoLines, Math.min(220, innerHeight * .32));
-      node.style.height = `${Math.min(Math.max(node.scrollHeight, twoLines), limit)}px`;
+      node.style.height = `${Math.min(Math.max(node.scrollHeight, minimum), limit)}px`;
     };
     resize();
     // Wrapping can change when the viewport or visual pane changes width.
