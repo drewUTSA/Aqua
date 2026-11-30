@@ -1,0 +1,26 @@
+# Apply after the application-storage overlay and the selected candidate or fallback.
+# Provision and verify the authority and physical mail lock before using this file.
+services:
+  backend:
+    environment:
+      PRIVATE_DATA_DELETE_ENABLED: "false"
+      ACCOUNT_MAIL_RETIREMENT_LOCK_ENABLED: "true"
+    volumes:
+      - type: bind
+        source: ${AQUA_RETIREMENT_PRIVATE_DIR:?Set the installed public retirement directory}/backend
+        target: /run/aqua-retirement
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${AQUA_RETIREMENT_PRIVATE_DIR:?Set the installed public retirement directory}/authority/checkpoints.bin
+        target: /run/aqua-retirement/checkpoints.bin
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${AQUA_ACCOUNT_MAIL_DIR:?Set the installed public account-mail directory}/physical.lock
+        target: /run/aqua-retirement/mail-worker.lock
+        read_only: true
+        bind:
+          create_host_path: false
