@@ -15,7 +15,7 @@ export const labels = {
   projected_outflows_usd: "Projected outflows (USD)", opening_balance_usd: "Opening balance (USD)", credits_usd: "Credits (USD)",
   debits_usd: "Debits (USD)", reported_closing_balance_usd: "Statement closing balance (USD)",
 };
-export const choices = { period: ["day", "month", "quarter", "year", "statement"], day_count_basis: ["Actual/360", "Actual/365 Fixed"] };
+export const choices = { period: ["day", "week", "month", "quarter", "year", "statement"], day_count_basis: ["Actual/360", "Actual/365 Fixed"] };
 const balances = { opening_balance_usd: "opening_usd", credits_usd: "posted_credits_usd", debits_usd: "posted_debits_usd", reported_closing_balance_usd: "statement_closing_usd" };
 export function fieldsFromReport(operation, report) {
   if (!report) return [];

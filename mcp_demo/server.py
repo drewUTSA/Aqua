@@ -188,7 +188,7 @@ _FINANCE_ELAPSED_DAYS = (
 )
 _FINANCE_HINTS = {
     "finance_currency": _FINANCE_CURRENCY,
-    "finance_period": "Use the same stated period for the amounts. Choose day, month, quarter, year or statement only when it matches the employee's records.",
+    "finance_period": "Use the same stated period for the amounts. Choose day, week, month, quarter, year or statement only when it matches the employee's records.",
     "finance_amount": "Supply monetary amounts as plain USD decimal strings with at most two decimal places, within the calculator's published bounds.",
     "finance_rate": "Supply the stated annual percentage as plain numeric text, from 0 through 100 with at most six decimal places.",
     "finance_term": "Confirm the employee's term and use whole-number text in the unit and range specified for this operation.",

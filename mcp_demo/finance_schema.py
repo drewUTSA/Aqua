@@ -14,7 +14,7 @@ PADDING = r"[ \t]{0,4}"
 WIRE_MONEY = re.compile(PADDING + "(-?(?:" + AMOUNT + "))" + PADDING)
 RATE = r"(?:0|[1-9][0-9]?)(?:\.[0-9]{1,6})?|100(?:\.0{1,6})?"
 TERM = r"[1-9]|[1-9][0-9]|[1-5][0-9]{2}|600"
-PERIODS = ["day", "month", "quarter", "year", "statement"]
+PERIODS = ["day", "week", "month", "quarter", "year", "statement"]
 
 
 def amount(description, *, positive=False, signed=False):

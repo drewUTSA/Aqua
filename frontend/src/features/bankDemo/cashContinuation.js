@@ -1,5 +1,6 @@
 const periods = {
   day: /\b(day|daily|today|tomorrow|tonight|yesterday)\b/i,
+  week: /\b(week|weekly)\b/i,
   month: /\b(month|monthly|january|february|march|april|may|june|july|august|september|october|november|december)\b/i,
   quarter: /\b(quarter|quarterly)\b/i,
   year: /\b(year|annual|annually|yearly)\b/i,
@@ -25,7 +26,7 @@ const worksheetWords = new Set(`
   payment payments payable payables needs enough sufficient suffice suffices
   cover covers covering coverage covered compare comparison meet leave leaves
   scenario illustration illustrative business one single same current next last
-  period day daily today tomorrow tonight yesterday month monthly quarter quarterly
+  period day daily today tomorrow tonight yesterday week weekly month monthly quarter quarterly
   year annual annually yearly january february march april may june july august
   september october november december monday tuesday wednesday thursday friday
   saturday sunday dollars dollar usd us desk branch company full note comes
@@ -101,10 +102,10 @@ export function cashContinuation(question) {
   const calendar = question.replace(/\bmay\s+(?=we\b|i\b|you\b|it\b|they\b|the\b|be\b|need\b|have\b|not\b|cover\b|fall\b)/gi, "");
   const windows = Object.entries(periods).filter(([,pattern]) => pattern.test(calendar));
   const timeMarkers = new Set(calendar.toLowerCase().match(/\b(?:today|tomorrow|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\b/g) || []);
-  const qualifiers = new Set((question.toLowerCase().match(/\b(?:last|this|next|prior|previous|current)\s+(?:day|month|quarter|year)\b/g) || []));
+  const qualifiers = new Set((question.toLowerCase().match(/\b(?:last|this|next|prior|previous|current)\s+(?:day|week|month|quarter|year)\b/g) || []));
   if (windows.length !== 1 || timeMarkers.size > 1 || qualifiers.size > 1
-      || /\b(?:week|weekly|days|weeks|months|quarters|years|ytd|year.to.date|different periods?|(?:previous|prior|next) (?:cycle|period))\b/i.test(question))
-    return { hint: "Which single day, month, quarter or year do both cash and forecast outflows cover?" };
+      || /\b(?:days|weeks|months|quarters|years|ytd|year.to.date|different periods?|(?:previous|prior|next) (?:cycle|period))\b/i.test(question))
+    return { hint: "Which single day, week, month, quarter or year do both cash and forecast outflows cover?" };
   if (boundedAmount.test(question))
     return { hint: "Supply exact USD figures for available cash and projected outflows. A range, estimate or limit cannot determine the exact difference." };
   if (question.split(clauses).some(clause => /\d/.test(clause) && outcomeNoun.test(clause)))
