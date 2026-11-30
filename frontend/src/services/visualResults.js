@@ -72,7 +72,8 @@ export function finishVisualView(view, message, result) {
   const pending = view.pending;
   if (message.response?.status === "loading" || message.status === "pending") return view;
   if (message.response?.status !== "success") return { ...view, pending: null, failed: pending.intent !== "text" ? message.id : null };
-  if (!result || result.intent === "text") return { ...view, pending: null, failed: null, open: view.selected ? view.open : false };
+  // A pie renders inside its reply; opening the pane too would show it twice.
+  if (!result || result.intent === "text" || result.descriptor?.type === "pie") return { ...view, pending: null, failed: null, open: view.selected ? view.open : false };
   // Follow-ups update only a still-open pane. Dismissal during a held request
   // wins over its completion; an earlier reply cannot reclaim the selection.
   return { ...view, selected: message.id, pending: null, failed: null,

@@ -1,6 +1,7 @@
 import { exactCell } from "./precisionCells.js";
 import { buildPlotlyFigure } from "./plotlyFigure.js";
 
+export const MAX_PIE_SLICES = 12;
 export const PRESENTATION_REASONS = ["ordinary_text", "requested_visual", "visual_followup", "no_rows", "scalar_result", "unsupported_shape", "point_limit", "precision_limit", "ambiguous_units", "invalid_axis"];
 const forbidden = new Set(["__proto__", "prototype", "constructor"]);
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
@@ -58,7 +59,7 @@ export function validatePresentation(value, response) {
   require(!response.precisionNote && !response.resultMetadata?.exact_values?.length);
   for (const chart of value.charts) {
     require(exactKeys(chart, ["id", "type", "title", "tableId", "x", "series", "row_indices", "missing", "reduction", "input_rows", "output_points", "downsampled", "compatibility_key", "approximate"])
-      && chart.id === "result-chart" && ["bar", "line"].includes(chart.type) && text(chart.title, 160)
+      && chart.id === "result-chart" && ["bar", "line", "pie"].includes(chart.type) && text(chart.title, 160)
       && chart.missing === "gap" && chart.reduction === "none" && chart.downsampled === false && chart.approximate === false
       && typeof chart.compatibility_key === "string" && /^[a-f0-9]{64}$/.test(chart.compatibility_key));
     const table = response.tables.find((item) => item.id === chart.tableId);
@@ -76,7 +77,8 @@ export function validatePresentation(value, response) {
     const columns = new Set(table.columns.map((column) => column.key)), selected = [...chart.x.keys, ...chart.series.map((series) => series.key)];
     require(selected.every((key) => columns.has(key) && !forbidden.has(key)) && new Set(selected).size === selected.length);
     require(chart.series.length === 1 || chart.series[0].unit !== null && chart.series[0].unit === chart.series[1].unit);
-    require(chart.input_rows === table.rows.length && chart.input_rows > 0 && chart.input_rows <= (chart.type === "bar" ? 50 : 500)
+    require(chart.type !== "pie" || chart.series.length === 1 && chart.x.kind === "category");
+    require(chart.input_rows === table.rows.length && chart.input_rows > 0 && chart.input_rows <= ({ bar: 50, pie: MAX_PIE_SLICES }[chart.type] ?? 500)
       && chart.output_points === chart.input_rows * chart.series.length && chart.output_points <= 500
       && Array.isArray(chart.row_indices) && chart.row_indices.length === chart.input_rows
       && new Set(chart.row_indices).size === chart.input_rows && chart.row_indices.every((index) => integer(index, 0, table.rows.length - 1)));

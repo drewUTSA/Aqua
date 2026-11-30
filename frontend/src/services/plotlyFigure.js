@@ -54,9 +54,54 @@ function xValue(row, axis) {
   return /^\d{4}-/.test(utc) && !utc.startsWith("0000") ? utc : null;
 }
 
+// Twelve distinguishable slice colours per surface, matching MAX_PIE_SLICES.
+const sliceColors = {
+  light: ["#514174", "#21635d", "#893f13", "#275f8a", "#7a5c00", "#8c2f5a", "#3f6b22", "#5b3a99", "#1f6577", "#9a3b2a", "#4f4b42", "#2d4f9e"],
+  dark: ["#cdc8ec", "#82dbca", "#f4b183", "#9ac9ec", "#f2d27a", "#e79bb8", "#a8d38d", "#c9a8f0", "#7fc4d9", "#f09c8a", "#d9d4c7", "#8fb3ff"]
+};
+const chartConfig = () => ({
+  displayModeBar: false, modeBarButtons: [], displaylogo: false, showLink: false, showSendToCloud: false,
+  sendData: false, editable: false, editSelection: false, typesetMath: false, scrollZoom: false,
+  responsive: false, doubleClick: "reset", locale: "en-US", plotlyServerURL: "", topojsonURL: ""
+});
+
+/** A pie claims its slices are a whole, so every value must be present and non-negative. */
+function pieFigure({ descriptor, rows, labels, tickLabels, columns, palette, safeTheme, scale, preferences, revision, animate }) {
+  const series = descriptor.series[0];
+  const values = rows.map((row) => row[series.key]);
+  if (!values.every((value) => numeric(value) && value >= 0) || values.reduce((sum, value) => sum + value, 0) <= 0) return null;
+  const surface = safeTheme === "light" ? "#ffffff" : "#191a1e";
+  const unit = series.unit || "Unit not specified";
+  const figure = {
+    data: [{
+      type: "pie", sort: false, direction: "clockwise", rotation: 0, hole: 0,
+      labels: [...tickLabels], values: [...values],
+      marker: { colors: sliceColors[safeTheme === "light" ? "light" : "dark"].slice(0, rows.length), line: { color: surface, width: rows.length > 1 ? 2 : 0 } },
+      textinfo: "percent", textposition: rows.length > 6 ? "inside" : "auto", insidetextorientation: "horizontal",
+      textfont: { size: 12 * scale }, automargin: true,
+      customdata: rows.map((row, index) => [labels[index], plotlyLiteral(String(row[series.key])), plotlyLiteral(unit)]),
+      hovertemplate: "%{customdata[0]}<br>%{customdata[1]} · %{customdata[2]}<br>%{percent}<extra></extra>",
+      name: plotlyLiteral(series.label)
+    }],
+    layout: {
+      autosize: true, height: 320 * scale, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: preferences?.font === "system" ? "system-ui, sans-serif" : "Manrope, system-ui, sans-serif", size: 12 * scale, color: palette.text },
+      margin: { t: 16, r: 16, b: 16, l: 16 }, showlegend: preferences?.legend !== "hide",
+      // Below the pie, so narrow phone screens keep the full width for slices.
+      legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.04, yanchor: "top", font: { color: palette.text },
+        title: { text: plotlyLiteral(shortened(descriptor.x.keys.map((key) => columns.get(key)?.label || key).join(" · "), 40)) } },
+      hoverlabel: { bgcolor: safeTheme === "legacy" ? "#0b2533" : surface, bordercolor: palette.muted, font: { color: palette.text } },
+      transition: { duration: animate === true ? 150 : 0 },
+      uirevision: descriptor.compatibility_key + (preferences?.preserve_exploration === false ? `:${revision}` : "")
+    },
+    config: chartConfig()
+  };
+  return bytes(figure) <= 240000 ? figure : null;
+}
+
 /** Project an allowlisted result descriptor into fresh app-owned Plotly input. */
 export function buildPlotlyFigure(descriptor, table, { theme = "opal", preferences, revisionKey = "", animate = false, textScale = 100 } = {}) {
-  if (!keys(descriptor, chartKeys) || descriptor.id !== "result-chart" || !["bar", "line"].includes(descriptor.type)
+  if (!keys(descriptor, chartKeys) || descriptor.id !== "result-chart" || !["bar", "line", "pie"].includes(descriptor.type)
     || !text(descriptor.title, 160) || descriptor.tableId !== "result" || !properties(table) || table.id !== "result"
     || !Array.isArray(table.columns) || table.columns.length > 64 || !Array.isArray(table.rows) || table.rows.length > 1000
     || !keys(descriptor.x, ["keys", "kind", "timezone", "calendar_parts"]) || !Array.isArray(descriptor.x.keys)
@@ -69,7 +114,8 @@ export function buildPlotlyFigure(descriptor, table, { theme = "opal", preferenc
     || descriptor.missing !== "gap" || descriptor.reduction !== "none" || descriptor.downsampled !== false || descriptor.approximate !== false
     || descriptor.input_rows !== table.rows.length || descriptor.row_indices.length !== table.rows.length
     || descriptor.output_points !== descriptor.row_indices.length * descriptor.series.length || descriptor.output_points > 500
-    || descriptor.type === "bar" && descriptor.row_indices.length > 50 || !text(descriptor.compatibility_key, 64) || !/^[0-9a-f]{64}$/.test(descriptor.compatibility_key)) return null;
+    || descriptor.type === "bar" && descriptor.row_indices.length > 50
+    || descriptor.type === "pie" && (descriptor.row_indices.length > 12 || descriptor.series.length !== 1 || descriptor.x.kind !== "category") || !text(descriptor.compatibility_key, 64) || !/^[0-9a-f]{64}$/.test(descriptor.compatibility_key)) return null;
   const axis = descriptor.x, temporal = ["date", "datetime"].includes(axis.kind);
   if ((axis.kind === "datetime" ? axis.timezone !== "UTC" : axis.timezone !== null)
     || (axis.kind === "calendar" ? !axis.calendar_parts.length || axis.calendar_parts.length !== axis.keys.length : axis.calendar_parts.length !== 0)
@@ -94,7 +140,7 @@ export function buildPlotlyFigure(descriptor, table, { theme = "opal", preferenc
   }
   const indices = descriptor.row_indices;
   if (new Set(indices).size !== indices.length || !indices.every((index) => Number.isSafeInteger(index) && index >= 0 && index < table.rows.length)
-    || axis.kind === "category" && indices.some((index, position) => index !== position)) return null;
+    || axis.kind === "category" && descriptor.type !== "pie" && indices.some((index, position) => index !== position)) return null;
   const rows = indices.map((index) => table.rows[index]);
   if (!rows.every((row) => [...axis.keys, ...descriptor.series.map((series) => series.key)].every((key) => own(row, key) && !exactCell(table, row, key)))) return null;
   const values = rows.map((row) => xValue(row, axis));
@@ -114,6 +160,7 @@ export function buildPlotlyFigure(descriptor, table, { theme = "opal", preferenc
   const scale = [100, 112.5, 125, 150].includes(textScale) ? textScale / 100 : 1;
   const labels = values.map((value, index) => plotlyLiteral(axis.kind === "datetime" ? rows[index][axis.keys[0]] : value)), slots = rows.map((_, index) => `row-${index}`);
   const tickLabels = values.map((value) => plotlyLiteral(shortened(value, 48)));
+  if (descriptor.type === "pie") return pieFigure({ descriptor, rows, labels, tickLabels, columns, palette: base, safeTheme, scale, preferences, revision, animate });
   const data = descriptor.series.map((series, index) => ({
     type: descriptor.type === "bar" ? "bar" : "scatter",
     ...(descriptor.type === "line" ? { mode: "lines+markers", connectgaps: false, line: { color: palette.colors[index], width: 2, shape: "linear" } } : {}),

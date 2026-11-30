@@ -177,3 +177,38 @@ test("saved precision preferences remove a stale source-format mode without losi
   await expect(answer.getByText("1.2345", { exact: true })).toBeVisible();
   expect(env.fixture.queryCount()).toBe(1);
 });
+
+test("a requested pie chart renders inside the answer with its table, legend and no SQL", async ({ page }, info) => {
+  env.fixture.queryMessage = "Here is **Total amount** by Category as a pie chart, 3 slices.";
+  env.fixture.querySql = "SELECT category FROM PRIVATE_PIE_QUERY";
+  env.fixture.queryTables = [{ id: "result", title: "Category totals", columns: [{ key: "category", label: "Category", type: "string" },
+    { key: "total_amount", label: "Total amount", type: "currency", currency: "CZK", fractionDigits: 2 }],
+    rows: [{ category: "A", total_amount: 1000 }, { category: "B", total_amount: 7000 }, { category: "C", total_amount: 2000 }] }];
+  env.fixture.queryPresentation = { version: 1, intent: "explicit", default_view: "chart", reason: "requested_visual", charts: [{
+    id: "result-chart", type: "pie", title: "Total amount by Category", tableId: "result",
+    x: { keys: ["category"], kind: "category", timezone: null, calendar_parts: [] },
+    series: [{ key: "total_amount", label: "Total amount", unit: "CZK" }], row_indices: [1, 2, 0], missing: "gap", reduction: "none",
+    input_rows: 3, output_points: 3, downsampled: false, compatibility_key: "b".repeat(64), approximate: false }] };
+  const answer = await submit(page, "yes now make me a pi chart of this data.");
+  const chart = answer.locator(".plotly-chart");
+  await expect(chart).toHaveAttribute("data-chart-status", "ready");
+  await expect(chart.locator("g.slice")).toHaveCount(3);
+  await expect(chart.locator(".legendtext")).toHaveCount(3);
+  await expect(chart.locator(".plotly-chart__canvas")).toHaveAttribute("aria-label", "Total amount by Category. 3 categories: B 70%, C 20%, A 10%.");
+  await expect(chart.getByRole("button", { name: "Zoom" })).toHaveCount(0);
+  await expect(answer.locator("table")).toBeVisible();
+  await expect(answer.getByRole("button", { name: "Copy table", exact: true })).toBeVisible();
+  await expect(answer.getByRole("button", { name: "Show visuals" })).toHaveCount(0);
+  await expect(page.locator(".visual-pane")).toHaveCount(0);
+  await expect(page.getByText("PRIVATE_PIE_QUERY", { exact: false })).toHaveCount(0);
+  await noOverflow(page);
+  await page.screenshot({ path: info.outputPath("pie-inline.png"), fullPage: true });
+  await page.reload();
+  const saved = page.getByRole("button", { name: /yes now make me a pi/ }).first();
+  if (!await saved.isVisible()) await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await saved.click();
+  await expect(page.locator(".plotly-chart g.slice")).toHaveCount(3);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".plotly-chart")).toHaveAttribute("data-chart-status", "ready");
+  await noOverflow(page);
+});

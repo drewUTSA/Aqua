@@ -1,11 +1,20 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import SafeMarkdown from "./SafeMarkdown.js";
 import FinancialTable from "../data/FinancialTable.jsx";
 import ResultMetadata from "../data/ResultMetadata.jsx";
 import { isSavedResultCandidate } from "../../features/resultCompanion/reference.js";
 import { hasResultInsight, hasResultVisual } from "../data/resultControls.js";
 
-export default function AquaMessage({ message, hidden = false, onRetry, onRankAction, onConfirmCash, onOpenCash, onShowVisual, onUnderstandResult, preferences }) {
+// Only answers that carry an inline chart pay for the chart component.
+const PlotlyChart = lazy(() => import("../data/PlotlyChart.jsx"));
+
+/** A requested pie is the answer itself, so it sits in the reply, not a side pane. */
+const inlineChart = (response) => {
+  const chart = response.presentation?.charts?.[0];
+  return chart?.type === "pie" && response.presentation.default_view === "chart" ? chart : null;
+};
+
+export default function AquaMessage({ message, hidden = false, onRetry, onRankAction, onConfirmCash, onOpenCash, onShowVisual, onUnderstandResult, preferences, chartTheme = "opal", suspended = false }) {
   const [copyStatus, setCopyStatus] = useState("");
   const copyTimer = useRef(null);
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
@@ -65,8 +74,13 @@ export default function AquaMessage({ message, hidden = false, onRetry, onRankAc
           <div className="response-data">
             <ResultMetadata response={response} preferences={preferences?.account} />
             {response.presentationError && <p role="status">{response.presentationError}</p>}
+            {inlineChart(response) && !hidden && !suspended && <div className="response-chart">
+              <Suspense fallback={<p className="plotly-chart__status" role="status">Preparing chart…</p>}>
+                <PlotlyChart descriptor={inlineChart(response)} table={response.tables[0]} theme={chartTheme} preferences={preferences?.account}
+                  devicePreferences={preferences?.device} revisionKey={message.id} />
+              </Suspense></div>}
             {response.tables?.map((table, index) => <FinancialTable key={`${typeof table?.id === "string" ? table.id : "unavailable"}:${index}`} table={table} preferences={preferences?.account} />)}
-            {onShowVisual && hasResultVisual(message) && <button type="button" className="text-action visual-result-open" onClick={() => onShowVisual(message.id)}>Show visuals</button>}
+            {onShowVisual && !inlineChart(response) && hasResultVisual(message) && <button type="button" className="text-action visual-result-open" onClick={() => onShowVisual(message.id)}>Show visuals</button>}
           </div>
         )}
         {(response.status !== "stopped" || response.message) && <div className="response-actions">

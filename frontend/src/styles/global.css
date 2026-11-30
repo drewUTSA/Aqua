@@ -130,3 +130,6 @@ button:disabled { cursor: not-allowed; }
   .chat-shell--landing .logo-frame { --logo-height: clamp(76px, 22vh, 110px); }
   .chat-shell--landing .composer-zone { width: min(100%, var(--composer-width), 190vh); margin-top: auto; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
+
+/* Inline answer charts keep the bubble width on phones. */
+.response-chart { min-width: 0; }
