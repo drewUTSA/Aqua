@@ -112,8 +112,12 @@ def sources(expected: str) -> dict[str, bytes]:
     return cache
 
 
-def sql(database: str, raw: bytes) -> bytes:
-    if not re.fullmatch(r"[a-f0-9]{64}", database) or len(raw) > 262144:
+def sql(database: str, raw: bytes, database_name: str = "postgres") -> bytes:
+    if (
+        not re.fullmatch(r"[a-f0-9]{64}", database)
+        or len(raw) > 262144
+        or database_name not in {"postgres", "aqua_app"}
+    ):
         raise RuntimeError("retirement_install_SQL_scope_invalid")
     result = subprocess.run(
         [
@@ -128,7 +132,7 @@ def sql(database: str, raw: bytes) -> bytes:
             "-U",
             "postgres",
             "-d",
-            "postgres",
+            database_name,
             "-At",
         ],
         input=raw,
@@ -260,12 +264,21 @@ def execute(expected: str, *, retain=None, scope=PRODUCTION) -> dict:
             ):
                 raise RuntimeError("retirement_install_runtime_source_mismatch")
             held.require(10)
-            # Do not generate a key or create a private root if independent
-            # roles/database already exist. No destructive/reuse installation.
+            # A missing authority might be the result of an incomplete restore.
+            # Inspect the application mirror while the original writers are still
+            # fenced. Existing active employees and their data are valid here.
             if (
                 sql(
                     held.value["database_id"],
-                    b"SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname='aqua_retirement') OR EXISTS(SELECT 1 FROM pg_roles WHERE rolname LIKE 'aqua_retirement_%');",
+                    b"""SELECT EXISTS (SELECT FROM pg_database WHERE datname='aqua_retirement')
+                       OR EXISTS (SELECT FROM pg_roles WHERE rolname LIKE 'aqua_retirement_%')
+                       OR NOT EXISTS (SELECT FROM app.retirement_control
+                           WHERE singleton AND NOT authority_installed AND NOT recovery_required
+                           AND permanent_intents=0 AND manifest_bytes=0)
+                       OR EXISTS (SELECT FROM app.retirement_intents)
+                       OR EXISTS (SELECT FROM app.deletion_jobs)
+                       OR EXISTS (SELECT FROM app.users WHERE status='deleting' OR deleted_at IS NOT NULL)""",
+                    "aqua_app",
                 ).strip()
                 != b"f"
             ):
