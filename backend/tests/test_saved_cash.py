@@ -317,7 +317,9 @@ def test_heading_supplies_figures_without_requesting_a_database(header):
         "period": "month",
         "window": "this month",
     }
-    assert _terms(submitted + " Find the matching transaction records.") is None
+    # A source lookup appended to a supplied private worksheet must stay local;
+    # an analytical filter without supplied worksheet facts still routes below.
+    assert _terms(submitted + " Find the matching transaction records.") == TASK_HINT
     assert (
         _terms(
             "Count the records with available cash above USD 55 and projected outflows below USD 70."
