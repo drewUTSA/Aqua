@@ -176,7 +176,7 @@ class ClosedSignals(unittest.TestCase):
         for suite, count, script in (
             ("protocol80", 80, "run_retirement_protocol.py"),
             ("archival9", 9, "run_retirement_archival.py"),
-            ("operator77", 77, "run_retirement_operator.py"),
+            ("operator78", 78, "run_retirement_operator.py"),
             ("fixtures36", 36, "run_retirement_fixture_guards.py"),
             ("backups56", 56, "run_retirement_backup_models.py"),
         ):
