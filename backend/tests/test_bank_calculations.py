@@ -211,3 +211,21 @@ def test_unconfirmed_wrong_scope_or_wrong_source_returns_no_numbers(
         main.app.state, "bank_demo_policy", BankDemoPolicy(False, "manager")
     )
     assert client.post(BASE + "/calculations", json=req).status_code == 404
+
+
+def test_weekly_liquidity_is_exact_and_discoverable(employee):
+    from mcp_demo.finance import PERIODS
+
+    assert "week" in PERIODS
+    client, _ = employee
+    inputs = {
+        "available_liquidity_usd": "1406.15",
+        "projected_outflows_usd": "1522.07",
+        "period": "week",
+    }
+    r = client.post(BASE + "/calculations", json=body("liquidity_coverage", inputs))
+    assert r.status_code == 200
+    result = r.json()["calculation"]["result"]
+    assert (
+        result["surplus_or_shortfall_usd"] == "-115.92" and result["period"] == "week"
+    )

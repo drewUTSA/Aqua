@@ -102,6 +102,12 @@ class Dispatcher:
                         from analysis.conversation import greeting_response
 
                         response = greeting_response(question)
+                    if response is None:
+                        from analysis.chart_followup import chart_followup_response
+
+                        response = chart_followup_response(
+                            conn, job, sequence, question
+                        )
                 remaining = float(
                     conn.execute(
                         "SELECT extract(epoch FROM (%s-clock_timestamp()))",

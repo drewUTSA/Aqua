@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import AquaMessage from "./AquaMessage.jsx";
 import UserMessage from "./UserMessage.jsx";
 
-export default function Conversation({ messages, pending, waiting, preferences, formingIds = [], onRetry, rankAction, confirmCash, onShowVisual, onUnderstandResult, suspended = false, position, onPositionChange }) {
+export default function Conversation({ messages, pending, waiting, preferences, formingIds = [], onRetry, rankAction, confirmCash, onShowVisual, onUnderstandResult, chartTheme, suspended = false, position, onPositionChange }) {
   const follow = preferences?.device.auto_scroll !== "manual";
   const [essentialError, setEssentialError] = useState("");
   const knownStatuses = useRef(new Map(messages.map((message) => [message.id, message.response?.status || message.status])));
@@ -88,6 +88,8 @@ export default function Conversation({ messages, pending, waiting, preferences, 
                 onOpenCash={message.id === confirmCash?.replyId ? confirmCash.openBlank : undefined}
                 onShowVisual={onShowVisual}
                 onUnderstandResult={onUnderstandResult}
+                chartTheme={chartTheme}
+                suspended={suspended}
               />)}
           {pending && (
             <p className="processing-status" role="status" aria-live="polite">

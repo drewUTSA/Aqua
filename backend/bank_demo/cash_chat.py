@@ -43,6 +43,7 @@ BETWEEN = r"(?:\s+(?:is|of|are|was|were|comes? to|total(?:s|ed)?|equals?|stands?
 AFTER = r"\s*(?:(?:of|in|as|for|is|are|was|were)\s+)?(?:the\s+)?"
 WINDOWS = {
     "day": r"today|tomorrow|yesterday|tonight|daily|day|monday|tuesday|wednesday|thursday|friday|saturday|sunday",
+    "week": r"weekly|week",
     "month": r"monthly|month|january|february|march|april|may|june|july|august|september|october|november|december",
     "quarter": r"quarterly|quarter",
     "year": r"annually|annual|yearly|year",
@@ -53,7 +54,7 @@ TIME = re.compile(
     + r")\b",
     re.I,
 )
-WINDOW_HINT = "Which single day, month, quarter or year do both the available cash and the projected outflows cover? Please give both USD figures for that same window."
+WINDOW_HINT = "Which single day, week, month, quarter or year do both the available cash and the projected outflows cover? Please give both USD figures for that same window."
 AMOUNT_HINT = "Please label the available cash amount and the projected outflows amount in USD for the same period. Which figure goes with each?"
 CURRENCY_HINT = "What are the verified USD amounts for available cash and projected outflows for the same period?"
 ADJUSTED_HINT = "What final USD amount is available to spend, and what is the full projected outflow for that same period? Include any reserves, fees or other adjustments in the appropriate figure."
@@ -152,13 +153,14 @@ def _window(text):
         if re.fullmatch(pattern, label.split()[-1])
     }
     if len(classes) != 1 or re.search(
-        r"\b(?:week(?:s|ly)?|days|months|years|quarters|ytd|periods|different|another period|prior period|next period)\b",
+        r"\b(?:weeks|days|months|years|quarters|ytd|wtd|week to date|periods|different|another period|prior period|next period)\b",
         text,
     ):
         return None
     period = classes.pop()
     conventional = {
         "day": {"day", "daily"},
+        "week": {"week", "weekly"},
         "month": {"month", "monthly"},
         "quarter": {"quarter", "quarterly"},
         "year": {"year", "annual", "annually", "yearly"},

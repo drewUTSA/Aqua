@@ -77,3 +77,12 @@ test("mismatched windows, missing or signed figures and currencies cannot open a
   assert.equal(cashContinuation("Please wire USD 49 from available cash today to cover outflows of USD 35."), null);
   assert.equal(cashContinuation("Compare the USD 26.71 cash outflows today against previous cash outflows of USD 25.28."), null);
 });
+
+test("a single week is a supported window; mixed or plural weeks still ask", () => {
+  const weekly = cashContinuation("For this week compare USD 1,406.15 in available cash with USD 1,522.07 in projected outflows.");
+  assert.equal(weekly?.hint, undefined);
+  assert.equal(weekly?.amounts?.length, 2);
+  assert.match(cashContinuation("This week compare USD 500 in available cash with next month's USD 400 in projected outflows.")?.hint || "", /single day, week/);
+  assert.match(cashContinuation("Week to date compare USD 500 in available cash with USD 400 in projected outflows.")?.hint || "", /single day, week/);
+  assert.match(cashContinuation("Over the next two weeks compare USD 500 in available cash with USD 400 in projected outflows.")?.hint || "", /single day, week/);
+});

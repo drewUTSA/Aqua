@@ -9,7 +9,7 @@ from eval.banking.data import BankingDenied, encode, fields, require
 CENT = Decimal("0.01")
 SIX_PLACES = Decimal("0.000001")
 MAX_AMOUNT = Decimal("1000000000000.00")
-PERIODS = frozenset({"day", "month", "quarter", "year", "statement"})
+PERIODS = frozenset({"day", "week", "month", "quarter", "year", "statement"})
 DAY_BASES = {"Actual/360": 360, "Actual/365 Fixed": 365}
 INPUT_FIELDS = {
     "simple_interest": {

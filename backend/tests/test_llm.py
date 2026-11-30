@@ -212,3 +212,9 @@ def test_our_own_bugs_are_not_hidden() -> None:
     client, _ = mock_client(error=AttributeError("a real bug"))
     with pytest.raises(AttributeError):
         complete("q", SETTINGS, client=client)
+
+
+def test_model_stays_loaded_between_demo_questions() -> None:
+    client, requests = mock_client(ollama_reply("ok"))
+    complete("q", Settings(), client=client)
+    assert requests[0]["body"]["keep_alive"] == "30m"

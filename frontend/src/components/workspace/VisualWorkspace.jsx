@@ -33,7 +33,7 @@ export default function VisualWorkspace({ chat, auth, visible, preferences, onDe
       <button type="button" aria-pressed={visualTab} onClick={() => visuals.change((previous) => ({ ...previous, tab: "visuals" }))}>Visuals</button>
       {visuals.result && !visuals.view.pending && <span role="status">Visual ready</span>}</div>}
     <OpalChat {...props} chat={visuals.chat} auth={auth} preferences={preferences} visible={visible && !visualTab && !(visuals.open && visuals.view.expanded && !mobile)}
-      onShowVisual={visuals.show} visualsHidden={visualTab || visuals.open && visuals.view.expanded && !mobile} />
+      onShowVisual={visuals.show} chartTheme={chartTheme || props.shell} visualsHidden={visualTab || visuals.open && visuals.view.expanded && !mobile} />
     {split && <div className="visual-divider" role="separator" aria-label="Conversation and visuals width" aria-orientation="vertical" tabIndex={0}
       aria-valuemin={Math.round(limits.min)} aria-valuemax={Math.round(limits.max)} aria-valuenow={Math.round(actual)} aria-valuetext={`${Math.round(actual)} percent conversation`}
       onKeyDown={(event) => { const value = { ArrowLeft: actual - (event.shiftKey ? 10 : 2), ArrowRight: actual + (event.shiftKey ? 10 : 2), Home: limits.min, End: limits.max }[event.key];

@@ -12,6 +12,7 @@ import json
 import math
 import re
 from typing import Any
+from nl2sql.pie_chart import pie_presentation, requests_pie
 from nl2sql.pipeline import Answer
 from nl2sql.schema import Schema
 from nl2sql.visual_axes import AxisError, RESERVED, axis_for
@@ -68,6 +69,14 @@ def presentation_for(
         for value in row
     ):
         return fallback("precision_limit")
+    if requests_pie(answer.question):
+        tables = response.get("tables", [])
+        table = tables[0] if len(tables) == 1 else None
+        presentation, note = pie_presentation(table, metadata, intent="explicit")
+        if not presentation["charts"]:
+            # Say why no pie was drawn instead of leaving a bare table.
+            response["message"] = f"{response.get('message') or ''}\n\n{note}".strip()
+        return presentation
     if intent == "text":
         return fallback("ordinary_text", "summary")
     if not answer.rows:
@@ -122,10 +131,8 @@ def presentation_for(
     ):
         return fallback("ambiguous_units")
     # A supported shape cannot silently substitute for a specifically requested
-    # incompatible chart family (pie/heatmap/etc. remain table-accessible).
-    if re.search(
-        r"\b(?:pie|scatter|histogram|heatmap|stacked)\b", answer.question, re.I
-    ):
+    # incompatible chart family (heatmap/etc. remain table-accessible).
+    if re.search(r"\b(?:scatter|histogram|heatmap|stacked)\b", answer.question, re.I):
         return fallback("unsupported_shape")
     requested = re.search(
         r"\b(bar|line)\s+(?:chart|plot|graph)\b", answer.question, re.I
