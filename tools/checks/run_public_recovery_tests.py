@@ -51,7 +51,7 @@ def main():
     suite = unittest.defaultTestLoader.loadTestsFromNames(
         ["ops.recovery_witness.test_public_continuity." + name for name in names]
     )
-    expected = 23 if sys.platform == "win32" else 13
+    expected = 26 if sys.platform == "win32" else 16
     if suite.countTestCases() != expected:
         raise ValueError("public_recovery_test_inventory")
     result = unittest.TextTestRunner(verbosity=1).run(suite)

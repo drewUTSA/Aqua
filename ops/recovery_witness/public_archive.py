@@ -251,7 +251,7 @@ class LocalRestore:
                     child.kill()
                     child.wait(timeout=5)
 
-    def sql(self, pg, statement, database="aqua_app"):
+    def sql(self, pg, statement, database="aqua_app", *, timeout=30):
         require(
             database in ("postgres", "aqua_app", "aqua_retirement"),
             "public_capture_offline_database",
@@ -271,7 +271,43 @@ class LocalRestore:
             "-d",
             database,
             data=statement.encode() if isinstance(statement, str) else statement,
+            timeout=timeout,
         )
+
+    def wait_replay(self, pg, end, identity):
+        """Do not mistake accepting standby reads for a completed native restore."""
+        require(type(end) is int and end > 0, "public_capture_replay_target")
+        until = min(self.deadline, time.monotonic() + 40)
+        query = (
+            "SET statement_timeout='2s'; SELECT json_build_object("
+            "'systemId',s.system_identifier::text,'timeline',c.timeline_id,"
+            "'previousTimeline',c.prev_timeline_id,'recovering',pg_is_in_recovery(),"
+            "'replayLsn',pg_last_wal_replay_lsn()::text) "
+            "FROM pg_control_system() s,pg_control_checkpoint() c"
+        )
+        while True:
+            remaining = until - time.monotonic()
+            require(remaining > 0, "public_capture_replay_not_complete")
+            state = json.loads(
+                self.sql(pg, query, "postgres", timeout=min(5, remaining))
+            )
+            require(
+                state["systemId"] == identity.system_id,
+                "public_capture_replay_identity",
+            )
+            require(type(state["recovering"]) is bool, "public_capture_replay_state")
+            if not state["recovering"]:
+                require(
+                    state["timeline"] == identity.timeline + 1
+                    and state["previousTimeline"] == identity.timeline,
+                    "public_capture_replay_timeline",
+                )
+                require(
+                    state["replayLsn"] is not None and lsn(state["replayLsn"]) >= end,
+                    "public_capture_replay_ended_before_target",
+                )
+                return state
+            time.sleep(min(0.1, max(0, until - time.monotonic())))
 
     def replay(self, pg, store):
         label = self.command("exec", pg, "cat", "/var/lib/postgresql/data/backup_label")
@@ -514,6 +550,7 @@ def capture(context, *, bootstrap=False):
             "-w",
             "start",
         )
+        replay_state = local.wait_replay(pg, end, context.wal_identity)
         require(
             local.sql(
                 pg, "SELECT system_identifier FROM pg_control_system()", "postgres"
@@ -566,6 +603,7 @@ def capture(context, *, bootstrap=False):
             restoredMigrations=10,
             sourceLsn=source_status["source_lsn"],
             stationLsn=end,
+            replayCompleted=replay_state,
             independentHeadMatched=True,
             signedHeadSha256=sha256(bytes.fromhex(head["head_hex"])).hexdigest(),
             sequence=signed.sequence,

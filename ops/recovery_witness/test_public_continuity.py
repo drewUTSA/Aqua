@@ -478,6 +478,89 @@ class ImmutableReplayTests(unittest.TestCase):
 
 
 class PublicCaptureFailureTests(unittest.TestCase):
+    def test_restore_waits_past_standby_reads_until_exact_target_and_promotion(self):
+        from .public_archive import LocalRestore
+
+        restore = LocalRestore(None)
+        identity = SimpleNamespace(system_id="1234", timeline=1)
+        states = [
+            dict(
+                systemId="1234",
+                timeline=1,
+                previousTimeline=1,
+                recovering=True,
+                replayLsn="0/100",
+            ),
+            dict(
+                systemId="1234",
+                timeline=1,
+                previousTimeline=1,
+                recovering=True,
+                replayLsn="0/200",
+            ),
+            dict(
+                systemId="1234",
+                timeline=2,
+                previousTimeline=1,
+                recovering=False,
+                replayLsn="0/200",
+            ),
+        ]
+        with (
+            patch.object(
+                restore, "sql", side_effect=[json.dumps(v).encode() for v in states]
+            ) as sql,
+            patch("ops.recovery_witness.public_archive.time.sleep"),
+        ):
+            result = restore.wait_replay("owned", 512, identity)
+        self.assertEqual(sql.call_count, 3)
+        self.assertFalse(result["recovering"])
+        self.assertEqual(result["replayLsn"], "0/200")
+
+    def test_restore_rejects_wrong_identity_timeline_and_truncated_replay(self):
+        from .public_archive import LocalRestore
+
+        identity = SimpleNamespace(system_id="1234", timeline=1)
+        valid = dict(
+            systemId="1234",
+            timeline=2,
+            previousTimeline=1,
+            recovering=False,
+            replayLsn="0/200",
+        )
+        for delta, error in (
+            (dict(systemId="other"), "replay_identity"),
+            (dict(timeline=3), "replay_timeline"),
+            (dict(previousTimeline=2), "replay_timeline"),
+            (dict(replayLsn="0/100"), "ended_before_target"),
+        ):
+            with self.subTest(delta=delta):
+                restore = LocalRestore(None)
+                with (
+                    patch.object(
+                        restore, "sql", return_value=json.dumps(valid | delta).encode()
+                    ),
+                    self.assertRaisesRegex(ValueError, error),
+                ):
+                    restore.wait_replay("owned", 512, identity)
+
+    def test_restore_standby_wait_has_a_fixed_deadline(self):
+        from .public_archive import LocalRestore
+
+        restore = LocalRestore(None)
+        with (
+            patch(
+                "ops.recovery_witness.public_archive.time.monotonic",
+                side_effect=[0, 41],
+            ),
+            patch.object(restore, "sql") as sql,
+            self.assertRaisesRegex(ValueError, "replay_not_complete"),
+        ):
+            restore.wait_replay(
+                "owned", 512, SimpleNamespace(system_id="1234", timeline=1)
+            )
+        sql.assert_not_called()
+
     def test_ambiguous_create_is_recovered_by_exact_owned_name(self):
         from .public_archive import LocalRestore, PG
 

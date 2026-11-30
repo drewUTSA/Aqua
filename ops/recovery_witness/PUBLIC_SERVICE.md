@@ -68,7 +68,7 @@ an actual outage/restart test, bounded employee-facing failure and recovery, and
 an explicit operating record for this availability tradeoff. This source does
 not provide an unqualified local-commit fallback or prove unattended availability.
 
-Run `python tools/checks/run_public_recovery_tests.py` for 13 Linux models or 23
+Run `python tools/checks/run_public_recovery_tests.py` for 16 Linux models or 26
 Windows models. Windows checks exercise actual sharing handles, pre-existing
 mapped views, fresh-nonce signed replies, publisher fencing, retained-artifact
 reuse, and child/descendant termination. These tests use synthetic local files
