@@ -546,9 +546,13 @@ jobs:
             ${{ runner.temp }}/aqua-p10a/legacy/*.json
             ${{ runner.temp }}/aqua-p10a/legacy/*.png
             ${{ runner.temp }}/aqua-retirement-operator78/report.json
+            ${{ runner.temp }}/aqua-retirement-operator78/native.log
             ${{ runner.temp }}/aqua-retirement-fixtures36/report.json
+            ${{ runner.temp }}/aqua-retirement-fixtures36/native.log
             ${{ runner.temp }}/aqua-retirement-backups56/report.json
+            ${{ runner.temp }}/aqua-retirement-backups56/native.log
             ${{ runner.temp }}/aqua-retirement-signals48/report.json
+            ${{ runner.temp }}/aqua-retirement-signals48/native.log
           if-no-files-found: warn
           retention-days: 7
           include-hidden-files: false
