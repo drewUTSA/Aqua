@@ -42,6 +42,7 @@ class NormalGuards(unittest.TestCase):
             "analysis/conversation.py",
             "analysis/chart_followup.py",
             "nl2sql/pie_chart.py",
+            "nl2sql/rank_row_filters.py",
             "nl2sql/scalar_count.py",
             "nl2sql/source_fields.py",
             "nl2sql/calendar_count.py",
@@ -105,7 +106,7 @@ class NormalGuards(unittest.TestCase):
         }
         self.assertTrue(additions <= RUNTIME_FILES.keys())
         self.assertEqual(len(RUNTIME_FILES.keys() - additions), 191)
-        self.assertEqual(len(RUNTIME_FILES), 254)
+        self.assertEqual(len(RUNTIME_FILES), 255)
         self.assertEqual(len(MANIFEST_SHA256), 64)
         self.assertEqual(IMAGE, runner.IMAGE)
         self.assertIn("main.py", RUNTIME_FILES)
