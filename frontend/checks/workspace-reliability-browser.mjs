@@ -187,7 +187,8 @@ export async function publicRouteWalkthrough(ctx, selectFixtureAccount) {
         await ctx.check("Returning to the workspace replaces the public title and description",
           `document.title==='AQUA | Your data, clearly'&&document.querySelector('meta[name="description"]').content===${JSON.stringify(pageDescription("/"))}`);
         await ctx.evaluate("window.dispatchEvent(new Event('offline'));true");
-        await ctx.waitFor("document.title==='Account access unavailable | AQUA'", "metadata_workspace_locked");
+        await ctx.waitFor("document.title==='Your workspace is waiting | AQUA'&&document.querySelector('[data-testid=session-restore]')?.getClientRects().length>0&&!document.querySelector('[data-auth-view], [data-testid=password-auth-form]')&&![...document.querySelectorAll('.opal-workspace')].some(node=>node.getClientRects().length&&!node.closest('[hidden],[inert]'))", "metadata_workspace_locked");
+        await ctx.check("Offline session metadata matches the visible neutral recovery surface", "document.querySelector('[data-testid=session-restore] h1')?.textContent==='Your workspace is waiting'&&document.title==='Your workspace is waiting | AQUA'");
         await ctx.check("Locking the session on the same workspace route keeps its description neutral",
           `location.pathname==='/'&&document.querySelector('meta[name="description"]').content===${JSON.stringify(pageDescription("/"))}`);
       }
