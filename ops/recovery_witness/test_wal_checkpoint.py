@@ -19,7 +19,7 @@ class RecoverableCheckpointTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        folder = Path(tmp.name)
+        folder = Path(tmp.name).resolve(strict=True)
         self.private = Ed25519PrivateKey.generate()
         self.publisher = Ed25519PrivateKey.generate().public_key().public_bytes_raw()
         self.identity = Identity(
