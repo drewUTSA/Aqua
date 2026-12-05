@@ -34,11 +34,12 @@ Both containers use the host network. The October 20 ingress hotfix binds nginx 
 | Step | Module | What it does |
 |---|---|---|
 | Receive | `main.py`, `cache.py` | Validates input, session, CSRF and current dataset permission before an identity/version-scoped cache lookup. Exact question text and provider settings partition successes; TTL and byte/entry caps bound retention |
+| Scope | `scope.py` | Declines prompt-injection attempts ("ignore previous instructions", "reveal your system prompt") and plainly unrelated requests (poems, jokes, weather) before any schema, cache or model work |
 | Schema | `schema.py` | Three catalog queries expose authorized bank/Pagila identifiers, types and keys; static reviewed comments/code dictionaries replace row sampling. Hidden staff columns and unrelated relations are excluded; unsupported/ambiguous manifests stop |
 | Context | `pipeline.py`, `retrieval/select.py` | Without retrieval: every table. With `RETRIEVAL=on`: embeds the question, takes the four nearest table descriptions, the tables the three nearest worked examples used, and any table that links two chosen ones. Only classified availability failures fall back within the same authorized manifest; authorization/integrity failures stop |
 | Answer size | `answer_size.py` | Reads the question with plain rules: a number gives that many rows, a plural with no number the top 10, a singular first place plus every tie, "in each" the same per group, "all" no limit. Adds one line to the prompt; nothing for questions without a ranking |
 | Generate | `generate.py`, `llm.py` | Builds the prompt (schema, examples, question, answer size, and on a retry the failed SQL and a fixed diagnostic) and asks the model for one SELECT |
-| Validate | `validate.py` | Parses with sqlglot and walks the syntax tree. Rejects anything but one read-only SELECT on allowed tables. Marks each rejection fixable or not |
+| Validate | `validate.py` | Parses with sqlglot and walks the syntax tree. Rejects anything but one read-only SELECT on allowed tables. Model SQL must also read a table, so constants such as `SELECT 'Paris'` are not answers. Marks each rejection fixable or not |
 | Execute | `execute.py`, `db.py` | Runs the parsed query with a row limit (1,000) in a read-only transaction as `nl2sql_reader` |
 | Retry | `pipeline.py` | If validation or execution failed for a fixable reason, asks the model once more with a fixed diagnostic. Writes, dangerous functions, catalog access, permission failures, unknown errors and timeouts are never retried |
 | Respond | `response.py`, `summarize.py`, `visualize.py` | Converts values to JSON, writes a rule-based summary, picks a bar chart, line chart or KPI, and includes the SQL |
@@ -69,6 +70,8 @@ Two independent layers; either one alone would stop a write.
 | 2. Database role | `db/03_users.sql`, `db/05_hide_columns.sql` | `nl2sql_reader` has SELECT only, read-only transactions by default, a 10-second statement timeout, and column grants on `staff` that leave out the hidden columns |
 
 Validation parses; it never searches the text for keywords, so `WHERE title = 'DROP ZONE'` passes and a write hidden after a comment does not.
+
+The question itself is untrusted. It is sent to the model on a single line with control and invisible characters removed, so it cannot open a new prompt section. The model is told to return no SQL when the tables cannot answer the question, and SQL that reads no table is treated the same way. Either case, like the scope check before it, gets one fixed reply: "Sorry, this question isn't related to the connected data." Nothing is executed or retried.
 
 ### Database roles
 
@@ -120,6 +123,7 @@ React and Vite. `src/services/aquaClient.js` is the only module components call:
 
 | Failure | HTTP | User sees | Retry offered |
 |---|---|---|---|
+| Question not about the data | 200 | "Sorry, this question isn't related to the connected data" | No |
 | Model wrote unsafe SQL | 200 | Why it was refused, and the SQL that was not run | No |
 | Database refused SQL | 200 | A fixed safe diagnostic and the attempted SQL; at most one eligible repair | No |
 | Gemini down, Ollama up | 200 | A normal answer, marked "Answered by" the Ollama model | Not needed |

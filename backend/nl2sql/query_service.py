@@ -15,6 +15,7 @@ from nl2sql.pipeline import Retriever, answer_question
 from nl2sql.response import outage_response, to_response
 from nl2sql.schema import get_schema
 from nl2sql.result_metadata import metadata_for, ResultMetadataError
+from nl2sql.scope import off_topic_response, out_of_scope
 from nl2sql.presentation import presentation_for
 
 
@@ -42,6 +43,9 @@ def run(
     answerer: Callable = answer_question,
     retriever_factory: Callable = retriever,
 ) -> tuple[dict, int]:
+    # Declined before any schema, database, cache or model work.
+    if out_of_scope(question):
+        return off_topic_response(), 200
     explicit = is_ranking_request(question)
     budget = CURRENT.get()
     if explicit and (
@@ -91,6 +95,8 @@ def run(
                 answer = answerer(question, settings, schema, retriever=selected)
                 if cache:
                     cache.put(key, answer)
+        if answer.error_code == "off_topic":
+            return off_topic_response(), 200
         stage("summarizing")
         metadata = (
             metadata_for(answer, source_id=scope.dataset)
