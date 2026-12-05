@@ -7,6 +7,8 @@ Problems with the question's SQL (rejected by the validator, or refused
 by the database) come back inside the Answer as an error, so the user
 can see the SQL and the reason. When the problem is one the model could
 fix (a typo, a wrong column), it gets one more try with a fixed diagnostic.
+A question the data cannot answer (the model returns no SQL, or SQL that
+reads no table) comes back as "off_topic" and is never run or retried.
 Raw exception text never becomes a repair hint. Service failures (model or database
 unreachable) raise LLMError or DatabaseError for the API to report as a
 server error.
@@ -27,7 +29,7 @@ from nl2sql.generate import Attempt, Example, Generation, generate_sql
 from nl2sql.scalar_count import scalar_count_sql
 from nl2sql.schema import Schema
 from nl2sql.source_fields import unavailable_named_field
-from nl2sql.validate import UnsafeQueryError, validate_sql
+from nl2sql.validate import NoDatasetRead, UnsafeQueryError, validate_sql
 from nl2sql.control import CURRENT, stage
 
 log = logging.getLogger(__name__)
@@ -185,9 +187,15 @@ def answer_question(
             "used_retrieval": used_retrieval,
             "size": size,
         }
+        if direct is None and not generation.sql.strip():
+            return _off_topic(base)
         try:
             stage("validating")
-            query = validate_sql(generation.sql, allowed_tables=schema.allowed_tables)
+            query = validate_sql(
+                generation.sql,
+                allowed_tables=schema.allowed_tables,
+                require_dataset=direct is None,
+            )
             if size.kind != "per_group" and (size.peers == "cutoff" or known):
                 peer_rows = (size.rows or 1) if size.peers == "cutoff" else None
                 revised = include_cutoff_peers(
@@ -197,6 +205,9 @@ def answer_question(
                     query = validate_sql(revised, allowed_tables=schema.allowed_tables)
             stage("executing")
             result = execute(query, settings, max_rows=max_rows)
+        except NoDatasetRead:
+            log.warning("query_denied category=off_topic attempt=%d", attempt)
+            return _off_topic(base)
         except UnsafeQueryError as exc:
             error, code, fixable = (
                 diagnostic("rejected").message,
@@ -226,3 +237,13 @@ def answer_question(
         previous = Attempt(generation.sql, repair_code)
 
     raise AssertionError("unreachable: the loop always returns")
+
+
+def _off_topic(base: dict[str, Any]) -> Answer:
+    """No SQL is kept: whatever the model wrote was not a dataset query."""
+    return Answer(
+        sql="",
+        error=diagnostic("off_topic").message,
+        error_code="off_topic",
+        **base,
+    )

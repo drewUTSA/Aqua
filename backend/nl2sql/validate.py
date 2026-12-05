@@ -49,6 +49,19 @@ class UnsafeQueryError(ValueError):
         self.fixable = fixable
 
 
+class NoDatasetRead(UnsafeQueryError):
+    """The query answers from constants instead of the dataset.
+
+    A model that writes SELECT 'Paris' AS capital has answered a question
+    the data cannot, and anything it put in a string literal (including
+    text from its own instructions) would be shown as a result. Retrying
+    would not help: the question was not about the data.
+    """
+
+    def __init__(self) -> None:
+        super().__init__("Query does not read the connected dataset.")
+
+
 # What the whole statement is allowed to be. SetOperation is the parent
 # of UNION, INTERSECT and EXCEPT, each of which combines SELECTs.
 ALLOWED_STATEMENTS: tuple[type[exp.Expression], ...] = (
@@ -294,10 +307,21 @@ def _check_hidden_columns(statement: exp.Query) -> None:
             )
 
 
+def _reads_dataset(statement: exp.Query) -> bool:
+    """A real table and at least one of its columns or an aggregate over it."""
+    has_table = any(
+        isinstance(table.this, exp.Identifier) for table in physical_tables(statement)
+    )
+    return has_table and any(
+        isinstance(node, (exp.Column, exp.AggFunc)) for node in statement.walk()
+    )
+
+
 def validate_sql(
     sql: str,
     dialect: str = "postgres",
     allowed_tables: Iterable[str] | None = None,
+    require_dataset: bool = False,
 ) -> exp.Query:
     """Return the parsed query if it is safe to run, otherwise raise.
 
@@ -310,6 +334,9 @@ def validate_sql(
 
     `allowed_tables`, if given, is the only tables the query may read.
     Left as None, any table is allowed except system catalogs.
+
+    `require_dataset` is set for model-written SQL, which must read a
+    table and use its values rather than return constants.
     """
     if len(sql) > 32768:
         raise UnsafeQueryError("SQL exceeds the allowed query size.")
@@ -382,5 +409,7 @@ def validate_sql(
     )
     _check_tables(statement, allowed, dialect)
     _check_hidden_columns(statement)
+    if require_dataset and not _reads_dataset(statement):
+        raise NoDatasetRead()
 
     return statement

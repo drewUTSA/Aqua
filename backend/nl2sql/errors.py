@@ -31,6 +31,11 @@ DIAGNOSTICS = {
     ),
     "access_denied": Diagnostic("The query is not permitted for this dataset."),
     "rejected": Diagnostic("The query was rejected by the read-only data policy."),
+    "off_topic": Diagnostic(
+        "Sorry, this question isn't related to the connected data. "
+        "Ask about the records in your dataset, such as totals, counts, "
+        "rankings or trends."
+    ),
     "repair_query": Diagnostic(
         "Use one read-only SELECT with only the supplied tables and named visible columns.",
         True,
