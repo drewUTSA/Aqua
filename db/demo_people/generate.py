@@ -533,6 +533,20 @@ GRANT USAGE ON SCHEMA public TO "{reader}";
 GRANT SELECT ON public.district, public.client, public.account, public.disp, public.card,
     public.loan, public."order", public.trans TO "{reader}";
 
+-- Hide owner_id so the model cannot write owner filters; RLS still scopes rows.
+DO $hide$
+DECLARE t text; cols text;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['client','account','disp','card','loan','order','trans'] LOOP
+        EXECUTE format('REVOKE SELECT ON public.%I FROM %I', t, '{reader}');
+        SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO cols
+          FROM pg_attribute
+         WHERE attrelid = format('public.%I', t)::regclass AND attnum > 0
+           AND NOT attisdropped AND attname <> 'owner_id';
+        EXECUTE format('GRANT SELECT (%s) ON public.%I TO %I', cols, t, '{reader}');
+    END LOOP;
+END $hide$;
+
 DO $policies$
 DECLARE t text;
 BEGIN
