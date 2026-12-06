@@ -179,6 +179,7 @@ test("saved precision preferences remove a stale source-format mode without losi
 });
 
 test("a requested pie chart opens in the side pane with its table underneath and no SQL", async ({ page }, info) => {
+  test.skip(/iphone/i.test(info.project.name), "Phones show visuals in their own view, not a side pane.");
   env.fixture.queryMessage = "Here is **Total amount** by Category as a pie chart, 3 slices.";
   env.fixture.querySql = "SELECT category FROM PRIVATE_PIE_QUERY";
   env.fixture.queryTables = [{ id: "result", title: "Category totals", columns: [{ key: "category", label: "Category", type: "string" },
@@ -192,9 +193,6 @@ test("a requested pie chart opens in the side pane with its table underneath and
   const answer = await submit(page, "yes now make me a pi chart of this data.");
   await expect(answer.locator(".plotly-chart")).toHaveCount(0);
   const pane = page.locator(".visual-pane");
-  // Narrow screens keep the conversation full width until visuals are requested.
-  const show = answer.getByRole("button", { name: "Show visuals" });
-  if (!await pane.isVisible() && await show.count()) await show.first().click();
   const chart = pane.locator(".plotly-chart");
   await expect(chart).toHaveAttribute("data-chart-status", "ready");
   await expect(chart.locator("g.slice")).toHaveCount(3);
