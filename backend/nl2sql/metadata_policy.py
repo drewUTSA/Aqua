@@ -66,7 +66,9 @@ COMMENTS = {
     "dollars (USD).",
     "order.day_of_month": "Day of the month the payment is sent.",
     "trans": "Account transactions, December 2020 to December 2026. Amounts in "
-    "US dollars (USD); amount is always positive and type says the direction.",
+    "US dollars (USD); amount is always positive and type says the direction. "
+    "For any chart, graph or 'my finances' overview, return a few grouped totals "
+    "(SUM(amount) GROUP BY category, or by month), never individual transactions.",
     "trans.balance": "Account balance after the transaction (amount owed for a "
     "credit card).",
     "trans.category": "Income or spending category. Business accounts use "
