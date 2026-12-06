@@ -192,6 +192,9 @@ test("a requested pie chart opens in the side pane with its table underneath and
   const answer = await submit(page, "yes now make me a pi chart of this data.");
   await expect(answer.locator(".plotly-chart")).toHaveCount(0);
   const pane = page.locator(".visual-pane");
+  // Narrow screens keep the conversation full width until visuals are requested.
+  const show = answer.getByRole("button", { name: "Show visuals" });
+  if (!await pane.isVisible() && await show.count()) await show.first().click();
   const chart = pane.locator(".plotly-chart");
   await expect(chart).toHaveAttribute("data-chart-status", "ready");
   await expect(chart.locator("g.slice")).toHaveCount(3);

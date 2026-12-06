@@ -22,7 +22,13 @@ from nl2sql.answer_size import AnswerSize, answer_size, known_rank_measure
 from nl2sql.calendar_count import calendar_count_sql
 from nl2sql.config import Settings
 from nl2sql.errors import ContextDenied, RetrievalUnavailable, diagnostic
-from nl2sql.execute import DEFAULT_MAX_ROWS, QueryError, execute, include_cutoff_peers
+from nl2sql.execute import (
+    DEFAULT_MAX_ROWS,
+    QueryError,
+    execute,
+    include_cutoff_peers,
+    owner_has_data,
+)
 from nl2sql.generate import Attempt, Example, Generation, generate_sql
 from nl2sql.scalar_count import scalar_count_sql
 from nl2sql.schema import Schema
@@ -80,6 +86,7 @@ class Answer:
     # Set only when the query's executed upper bound proves first-place peers.
     first_place_peers: bool = False
     missing_input: str | None = None
+    no_owner_data: bool = False
 
 
 def full_context(schema: Schema) -> Context:
@@ -139,6 +146,10 @@ def answer_question(
     if not question:
         raise ValueError("Question is empty.")
 
+    if not owner_has_data(settings):
+        return Answer(
+            question=question, sql="", attempts=0, model="Aqua", no_owner_data=True
+        )
     stage("retrieval")
     context, used_retrieval = build_context(question, schema, retriever)
     size = answer_size(question) if settings.answer_size_rules else AnswerSize("open")

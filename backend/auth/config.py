@@ -45,6 +45,9 @@ class AuthPolicy:
     cleanup_batch: int = 64
     google_registration_invites: frozenset[str] | None = field(default=None, repr=False)
     previous_history_dataset_key: str = field(default="", repr=False)
+    # Demo mode: every active account may query; row-level security in the
+    # analytical database still limits each person to their own rows.
+    open_dataset: bool = False
 
     def __post_init__(self) -> None:
         limits = (
@@ -108,6 +111,8 @@ def load_auth_policy(
             previous_history_dataset_key=env.get(
                 "AUTH_PREVIOUS_HISTORY_DATASET_KEY", ""
             ),
+            open_dataset=env.get("AUTH_OPEN_DATASET", "").strip().lower()
+            in ("1", "true", "on"),
             max_sessions=int(env.get("AUTH_MAX_SESSIONS", "5")),
             idle_seconds=int(env.get("AUTH_IDLE_SECONDS", "1800")),
         )
