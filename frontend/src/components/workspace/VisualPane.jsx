@@ -17,6 +17,8 @@ export default function VisualPane({ visuals, shell, owner, suspended, hidden, c
   const compatibility = result?.descriptor?.compatibility_key;
   useEffect(() => { if (!compatibility) return; setContextChanged(previousContext.current !== null && previousContext.current !== compatibility);
     previousContext.current = compatibility; }, [compatibility]);
+  // A new chartable result opens on its chart, even after a table-only answer.
+  useEffect(() => { if (result?.descriptor) change((previous) => previous.mode === "chart" ? previous : { ...previous, mode: "chart" }); }, [selected?.id, compatibility]);
   useLayoutEffect(() => { if (!hidden && !suspended && scroll.current) scroll.current.scrollTop = positions.current.get(selected?.id) || 0; }, [selected?.id, view.mode, hidden, suspended]);
   const failure = view.failed || (view.pending && visuals.chat.uncertain);
   const retry = () => { if (!view.failed) { visuals.chat.checkSaved?.(); return; }
@@ -44,7 +46,8 @@ export default function VisualPane({ visuals, shell, owner, suspended, hidden, c
         {result.descriptor && activated && !suspended && <div hidden={view.mode !== "chart"}><PlotlyChart key={owner} descriptor={result.descriptor} table={result.table} theme={chartTheme || shell} preferences={preferences?.account}
           devicePreferences={preferences?.device} revisionKey={selected?.id}
           onTableView={() => change((previous) => ({ ...previous, mode: "table" }))} /></div>}
-        {(!result.descriptor || view.mode === "table" || suspended) && <FinancialTable key={selected?.id} table={result.table} preferences={preferences?.account} />}
+        {/* The chart's rows stay underneath it so people can read every value. */}
+        {<FinancialTable key={selected?.id} table={result.table} preferences={preferences?.account} />}
       </>}
       {!result && !view.pending && <p>No selected visual. Choose a result in this conversation.</p>}
     </div>

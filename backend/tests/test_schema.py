@@ -210,18 +210,16 @@ def test_real_bank_prompt_explains_codes_and_quotes_order(
 ) -> None:
     prompt = real_schema.to_prompt()
     assert 'CREATE TABLE "order" (' in prompt
-    assert "PRIJEM = credit" in prompt
-    assert "-- Loans granted to accounts. Amounts in Czech crowns (CZK)." in prompt
+    assert "transfer" in prompt
+    assert "-- Loans held by the customer. Amounts in US dollars (USD)." in prompt
     assert 'FOREIGN KEY ("account_id") REFERENCES "account"("account_id")' in prompt
 
 
-def test_real_bank_blank_purposes_are_shown_quoted(
+def test_real_bank_transaction_types_are_listed(
     on_bank: None, real_schema: Schema
 ) -> None:
     trans = {c.name: c for c in real_schema.tables["trans"].columns}
-    order = {c.name: c for c in real_schema.tables["order"].columns}
-    assert "' '" in trans["k_symbol"].values
-    assert "''" in order["k_symbol"].values
+    assert trans["type"].values == ("credit", "debit", "transfer")
 
 
 # ---- comments ----

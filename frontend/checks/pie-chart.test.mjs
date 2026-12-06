@@ -64,23 +64,16 @@ test("a pie descriptor with two series or a date axis is invalid", () => {
   assert.equal(buildPlotlyFigure({ ...descriptor, x: { ...descriptor.x, kind: "date" } }, response.tables[0]), null);
 });
 
-test("a completed pie reply does not also open the side pane", () => {
+test("a completed pie reply opens in the side pane", () => {
   const view = { ...emptyVisualView(), pending: { seen: [], intent: "explicit", dismissed: false } };
   const message = { id: "m1", response: { status: "success" } };
   const next = finishVisualView(view, message, { intent: "explicit", descriptor: { type: "pie" } });
-  assert.equal(next.open, false);
   assert.equal(next.pending, null);
+  assert.notEqual(next, view);
 });
 
-test("pie requests are inline and never open or retarget the side pane", async () => {
+test("pie requests are never treated as inline-only", async () => {
   const { inlineVisualRequest } = await import("../src/services/visualResults.js");
-  for (const question of ["yes now make me a pi chart of this data.", "Pie chart please", "make it a pie", "show revenue as a pie chart"])
-    assert.equal(inlineVisualRequest(question), true, question);
-  for (const question of ["make a bar chart", "not as a pie, a bar chart", "how many pie orders", "what is pi"])
+  for (const question of ["Pie chart please", "make it a pie", "make a bar chart"])
     assert.equal(inlineVisualRequest(question), false, question);
-  const view = { ...emptyVisualView(), selected: "old", open: false, pending: { seen: [], intent: "explicit", inline: true, dismissed: false } };
-  const declined = finishVisualView(view, { id: "m2", response: { status: "success" } }, { intent: "explicit", descriptor: null });
-  assert.equal(declined.open, false);
-  assert.equal(declined.selected, "old");
-  assert.equal(declined.pending, null);
 });

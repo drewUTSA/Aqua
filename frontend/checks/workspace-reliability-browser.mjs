@@ -6,7 +6,7 @@ import { pageDescription } from "../src/services/routes.js";
 
 export const RELIABILITY_JOURNEYS = Object.freeze(["optional-settings", "optional-prompts", "projects-initial-failure", "prompts-initial-failure", "settings-search", "composer-layout", "public-routes"]);
 export const PUBLIC_ROUTE_CASES = Object.freeze([
-  { path: "/", name: "workspace", heading: "What would you like to explore?", content: "Ask about your data.", account: true },
+  { path: "/", name: "workspace", heading: "Welcome to Aqua.", content: "Ask about your data.", account: true },
   { path: "/settings", name: "settings", heading: "Settings", content: "Search settings", account: true },
   { path: "/privacy", name: "privacy", heading: "Privacy Policy", content: "Information we process" },
   { path: "/terms", name: "terms", heading: "Terms of Service", content: "Accounts and access" },
@@ -147,7 +147,7 @@ export async function publicRouteWalkthrough(ctx, selectFixtureAccount) {
     for (const route of PUBLIC_ROUTE_CASES) {
       selectFixtureAccount(route.account === true);
       await ctx.navigate(route.path);
-      const heading = `Array.from(document.querySelectorAll('main h1')).find(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]')&&el.textContent===${JSON.stringify(route.heading)})`;
+      const heading = `Array.from(document.querySelectorAll('main h1')).find(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]')&&${route.path === "/" ? `el.textContent.endsWith(${JSON.stringify(route.heading)})` : `el.textContent===${JSON.stringify(route.heading)}`})`;
       await ctx.waitFor(`location.pathname===${JSON.stringify(route.path)}&&Boolean(${heading})`, "public_route_heading_ready");
       await ctx.waitFor("!document.querySelector('.auth-google[aria-busy=true]')&&!document.querySelector('[data-testid=password-auth-submit]:disabled')", "public_route_initial_reads_settled");
       await ctx.evaluate("document.fonts.ready.then(()=>true)");

@@ -8,11 +8,8 @@ import { hasResultInsight, hasResultVisual } from "../data/resultControls.js";
 // Only answers that carry an inline chart pay for the chart component.
 const PlotlyChart = lazy(() => import("../data/PlotlyChart.jsx"));
 
-/** A requested pie is the answer itself, so it sits in the reply, not a side pane. */
-const inlineChart = (response) => {
-  const chart = response.presentation?.charts?.[0];
-  return chart?.type === "pie" && response.presentation.default_view === "chart" ? chart : null;
-};
+/** Every chart, pies included, opens in the side pane beside the conversation. */
+const inlineChart = () => null;
 
 export default function AquaMessage({ message, hidden = false, onRetry, onRankAction, onConfirmCash, onOpenCash, onShowVisual, onUnderstandResult, preferences, chartTheme = "opal", suspended = false }) {
   const [copyStatus, setCopyStatus] = useState("");

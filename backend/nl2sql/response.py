@@ -48,6 +48,12 @@ MEASURE_WORDS = frozenset(
 )
 
 
+NO_OWNER_DATA_MESSAGE = (
+    "You don't have any bank data in Aqua yet, so there is nothing to show. "
+    "Once accounts are linked to your sign-in email, ask again."
+)
+
+
 def _json_value(value: Any) -> Any:
     """Convert one database value to something JSON can hold."""
     if isinstance(value, Decimal):
@@ -199,7 +205,11 @@ def to_response(answer: Answer, display: Display | None = None) -> dict[str, Any
         "status": "success",
         "sql": answer.sql,
         "model": answer.model,
-        "message": summarize(answer.columns, answer.rows, answer.truncated)
+        "message": (
+            NO_OWNER_DATA_MESSAGE
+            if getattr(answer, "no_owner_data", False)
+            else summarize(answer.columns, answer.rows, answer.truncated)
+        )
         + _size_note(answer),
         "tables": [
             {"id": "result", "title": answer.question, "columns": columns, "rows": rows}

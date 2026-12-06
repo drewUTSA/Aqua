@@ -423,3 +423,19 @@ def test_the_size_line_survives_a_retry(monkeypatch: pytest.MonkeyPatch) -> None
     answer_question("top 5 films", SETTINGS, SCHEMA)
     assert calls[0]["size"] == calls[1]["size"]
     assert "exactly 5 rows" in calls[1]["size"]
+
+
+def test_signed_in_person_without_data_gets_a_plain_answer(monkeypatch) -> None:
+    """An account with no owned rows never reaches the model."""
+    from nl2sql import pipeline as P
+    from nl2sql.response import NO_OWNER_DATA_MESSAGE, to_response
+
+    monkeypatch.setattr(P, "owner_has_data", lambda settings: False)
+    monkeypatch.setattr(
+        P, "generate_sql", lambda *a, **k: (_ for _ in ()).throw(AssertionError)
+    )
+    answer = P.answer_question("What did I spend last month?", None, None)
+    assert answer.no_owner_data and answer.rows == [] and answer.attempts == 0
+    reply = to_response(answer)
+    assert reply["status"] == "success"
+    assert reply["message"].startswith(NO_OWNER_DATA_MESSAGE)

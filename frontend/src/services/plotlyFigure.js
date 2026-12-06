@@ -84,11 +84,11 @@ function pieFigure({ descriptor, rows, labels, tickLabels, columns, palette, saf
       name: plotlyLiteral(series.label)
     }],
     layout: {
-      autosize: true, height: 320 * scale, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      autosize: true, height: 420 * scale, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: preferences?.font === "system" ? "system-ui, sans-serif" : "Manrope, system-ui, sans-serif", size: 12 * scale, color: palette.text },
-      margin: { t: 16, r: 16, b: 16, l: 16 }, showlegend: preferences?.legend !== "hide",
-      // Below the pie, so narrow phone screens keep the full width for slices.
-      legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.04, yanchor: "top", font: { color: palette.text },
+      margin: { t: 24, r: 24, b: 24, l: 24 }, showlegend: preferences?.legend !== "hide",
+      // A vertical legend beside the pie never runs across the slices.
+      legend: { orientation: "v", x: 1.02, xanchor: "left", y: 0.5, yanchor: "middle", font: { color: palette.text },
         title: { text: plotlyLiteral(shortened(descriptor.x.keys.map((key) => columns.get(key)?.label || key).join(" · "), 40)) } },
       hoverlabel: { bgcolor: safeTheme === "legacy" ? "#0b2533" : surface, bordercolor: palette.muted, font: { color: palette.text } },
       transition: { duration: animate === true ? 150 : 0 },

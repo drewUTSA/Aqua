@@ -176,9 +176,9 @@ def grant_state(
         (owner, key),
     ).fetchone()
     if row is None:
-        return False, 0
+        return policy.open_dataset and key == policy.dataset_key, 0
     version, revoked, kind, evidence, subject, email, authoritative, active = row
-    allowed = kind == "operator"
+    allowed = kind == "operator" or (policy.open_dataset and key == policy.dataset_key)
     if kind == "google_subject":
         allowed = (
             active and evidence == subject and evidence in policy.allowed_google_subs
