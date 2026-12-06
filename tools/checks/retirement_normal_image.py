@@ -154,7 +154,7 @@ RUNTIME_FILES = {
     "nl2sql/group_rank_language.py": "f73b8707a79b07a2e1e741139cfc9845f9731922a64737d9c4cb35fad57a7ebc",
     "nl2sql/grouped_rank.py": "27fedb153948ab0d97c3041cbec5e830d7f7907d43ab03347178950691611d47",
     "nl2sql/llm.py": "337fb762979b364d01c2073f4879d2ae89ed280668ac41a0763b8360a88dfdea",
-    "nl2sql/metadata_policy.py": "f1276ce346ef692f70c6ace41e3d0fd0d90c6ec0eb5529fa75887905a6314dd1",
+    "nl2sql/metadata_policy.py": "4d8fe7c636b5f71fff4547dfda9fdb6bc8a4ad64b2d06fd00a1bdef55addc2e6",
     "nl2sql/pie_chart.py": "76edea4d74cd78c964696194fe129264435b9dbae76f65783a139b60e219db04",
     "nl2sql/pipeline.py": "54774b9c832d3bdde1f79b83a82fa342366202cd084d711821c0aee465d504f5",
     "nl2sql/presentation.py": "70542e0d51faa1932fa2a9c3bace19c7b46e60dcf193c0b08f134686722f4925",

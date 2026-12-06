@@ -31,13 +31,17 @@ COMMENTS = {
     # Three-person demo bank (db/demo_people/generate.py). Amounts are US dollars.
     # Row-level security returns only the signed-in person's rows, so questions
     # about "my" data need no owner filter.
-    "account": "Bank accounts of the signed-in customer: checking, savings, "
-    "credit card and (for business owners) business checking.",
+    "account": "Bank accounts of the signed-in customer only: checking, savings, "
+    "credit card and (for business owners) business checking. Rows are already "
+    "limited to the signed-in customer, so never filter by a person or business "
+    "name; 'my business' means account_type = 'business_checking'.",
     "account.account_name": "Display name, for example Personal Checking, "
     "High-Yield Savings, Aqua Rewards Credit Card, Business Checking.",
     "account.account_type": "checking, savings, credit_card or business_checking. "
     "Personal questions (my spending, my income) use the other types; business, "
-    "company or quarterly financials questions use business_checking only.",
+    "company or quarterly financials questions use business_checking only. "
+    "Business revenue is category Revenue; business expenses are every other "
+    "debit on business_checking.",
     "account.business_name": "Business that owns a business_checking account; "
     "NULL for personal accounts.",
     "account.date": "Date the account was opened.",
