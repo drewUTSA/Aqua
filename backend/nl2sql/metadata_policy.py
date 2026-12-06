@@ -49,7 +49,8 @@ COMMENTS = {
     "account.owner_id": "Unique customer ID that owns the account.",
     "card": "Payment cards issued on an account.",
     "card.type": "debit, credit or business debit.",
-    "client": "The signed-in customer's profile.",
+    "client": "The signed-in customer's profile (one row). Never filter on "
+    "full_name; every table is already limited to this customer.",
     "client.full_name": "Customer name.",
     "client.owner_id": "Unique customer ID.",
     "disp": "Links customers to the accounts they own.",
@@ -67,6 +68,8 @@ COMMENTS = {
     "order.day_of_month": "Day of the month the payment is sent.",
     "trans": "Account transactions, December 2020 to December 2026. Amounts in "
     "US dollars (USD); amount is always positive and type says the direction. "
+    "Every row already belongs to the signed-in person: never join client or disp "
+    "and never filter by a name, email or client_id to find 'my' rows. "
     "For any chart, graph or 'my finances' overview, return a few grouped totals "
     "(SUM(amount) GROUP BY category, or by month), never individual transactions.",
     "trans.balance": "Account balance after the transaction (amount owed for a "
