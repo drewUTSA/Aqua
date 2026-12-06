@@ -30,6 +30,7 @@ def payload(job: dict, question: str, settings: Settings, remaining: float) -> d
         "model": job["model"],
         "settings": {k: v for k, v in asdict(settings).items() if k in FIELDS},
         "principal": str(job["user_id"]),
+        "owner_email": str(job.get("owner_email") or ""),
         "grant_version": job["grant_version"],
         "auth_epoch": job["auth_epoch"],
         "context": job["context"],

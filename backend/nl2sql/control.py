@@ -37,6 +37,10 @@ class Budget:
 
 
 CURRENT: ContextVar[Budget | None] = ContextVar("analysis_budget", default=None)
+# Verified primary email of the signed-in account. execute() hands it to the
+# analytical database per transaction so row-level security can return only
+# that person's rows. It comes from app storage, never from the question/model.
+DATA_OWNER_EMAIL: ContextVar[str] = ContextVar("data_owner_email", default="")
 
 
 def stage(name: str) -> None:

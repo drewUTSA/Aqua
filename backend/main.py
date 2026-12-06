@@ -300,6 +300,9 @@ def workspace_query(
     question: str, model: str, session: UserSession, configured: Settings
 ) -> dict[str, Any] | JSONResponse:
     """Pure safety-service seam for offline contract tests; never an HTTP bypass."""
+    from nl2sql.control import DATA_OWNER_EMAIL
+
+    DATA_OWNER_EMAIL.set(str(session.user.get("email") or ""))
     result, status = run_query(
         question,
         model,

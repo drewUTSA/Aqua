@@ -22,7 +22,7 @@ from nl2sql.errors import diagnostic, query_code
 from nl2sql.relations import physical_tables
 from nl2sql.schema import Schema
 from nl2sql.validate import UnsafeQueryError
-from nl2sql.control import CURRENT, remaining
+from nl2sql.control import CURRENT, DATA_OWNER_EMAIL, remaining
 
 # Most rows any query may return. Enough for any table a person would
 # read in the panel; stops "list all customers" pulling a whole table.
@@ -267,6 +267,12 @@ def execute(
             # The validator already qualifies approved tables with public.
             # This is transaction-local, never a change to roles or hosted storage.
             conn.execute("SET LOCAL search_path = pg_catalog")
+            # Transaction-local owner scope for row-level security. An empty
+            # value matches no owner, so a missing identity returns no rows.
+            conn.execute(
+                "SELECT set_config('aqua.user_email', %s, true)",
+                (DATA_OWNER_EMAIL.get(),),
+            )
             budget = CURRENT.get()
             if budget:
                 _set_remaining_timeout(conn)

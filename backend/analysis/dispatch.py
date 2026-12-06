@@ -87,6 +87,13 @@ class Dispatcher:
         try:
             with service.storage.transaction() as conn:
                 question = job["question"]
+                # Row-level security on the analytical database keys on the
+                # account's verified primary email, read here from app storage.
+                owner = conn.execute(
+                    "SELECT address FROM app.user_emails WHERE user_id=%s AND is_primary AND verified_at IS NOT NULL",
+                    (job["user_id"],),
+                ).fetchone()
+                job["owner_email"] = owner[0] if owner else ""
                 if job["request_id"]:
                     question, sequence = conn.execute(
                         "SELECT m.content,m.sequence FROM app.analysis_requests r JOIN app.messages m ON m.user_id=r.user_id AND m.id=r.input_message_id WHERE r.id=%s",

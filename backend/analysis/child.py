@@ -49,11 +49,12 @@ def main() -> None:
         raise ValueError("analysis_input_bound")
     data = json.loads(raw)
     from nl2sql.config import Settings
-    from nl2sql.control import Budget, CURRENT
+    from nl2sql.control import Budget, CURRENT, DATA_OWNER_EMAIL
     from nl2sql.query_service import run
 
     budget = Budget(deadline, notify, data["context"], data["context_digest"])
     token = CURRENT.set(budget)
+    DATA_OWNER_EMAIL.set(str(data.get("owner_email") or ""))
     try:
         response, status = run(
             data["question"],

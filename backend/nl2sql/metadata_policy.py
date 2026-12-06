@@ -1,6 +1,6 @@
 """Reviewed provider metadata for existing demo datasets; no runtime value sampling.
 
-Bank annotations are copied from db/financial/02_load.sql at the P00 merge.
+Bank annotations describe the three-person demo bank in db/demo_people/.
 Changes to this dictionary require review; database comments are not exported.
 """
 
@@ -28,87 +28,105 @@ PAGILA_TABLES = frozenset(
     }
 )
 COMMENTS = {
-    "account": "Bank accounts.",
+    # Three-person demo bank (db/demo_people/generate.py). Amounts are US dollars.
+    # Row-level security returns only the signed-in person's rows, so questions
+    # about "my" data need no owner filter.
+    "account": "Bank accounts of the signed-in customer: checking, savings, "
+    "credit card and (for business owners) business checking.",
+    "account.account_name": "Display name, for example Personal Checking, "
+    "High-Yield Savings, Aqua Rewards Credit Card, Business Checking.",
+    "account.account_type": "checking, savings, credit_card or business_checking. "
+    "Personal questions (my spending, my income) use the other types; business, "
+    "company or quarterly financials questions use business_checking only.",
+    "account.business_name": "Business that owns a business_checking account; "
+    "NULL for personal accounts.",
     "account.date": "Date the account was opened.",
-    "account.frequency": "Statement frequency: POPLATEK MESICNE = monthly, "
-    "POPLATEK TYDNE = weekly, POPLATEK PO OBRATU = after "
-    "each transaction.",
-    "card": "Credit cards, issued to a disposition (a client on an account).",
-    "card.type": "Card type: junior, classic or gold.",
-    "client": "Bank customers.",
-    "disp": "Links clients to accounts: who owns or may use each account.",
-    "disp.type": "OWNER = account owner, DISPONENT = authorized user.",
-    "district": "Demographics for each district.",
-    "district.a10": "Share of urban inhabitants, percent.",
-    "district.a11": "Average salary.",
-    "district.a12": "Unemployment rate in 1995, percent.",
-    "district.a13": "Unemployment rate in 1996, percent.",
-    "district.a14": "Entrepreneurs per 1000 inhabitants.",
-    "district.a15": "Crimes committed in 1995.",
-    "district.a16": "Crimes committed in 1996.",
-    "district.a2": "District name.",
-    "district.a3": "Region.",
-    "district.a4": "Number of inhabitants.",
-    "district.a5": "Municipalities with fewer than 500 inhabitants.",
-    "district.a6": "Municipalities with 500 to 1999 inhabitants.",
-    "district.a7": "Municipalities with 2000 to 9999 inhabitants.",
-    "district.a8": "Municipalities with 10000 or more inhabitants.",
-    "district.a9": "Number of cities.",
-    "loan": "Loans granted to accounts. Amounts in Czech crowns (CZK).",
+    "account.frequency": "Statement frequency.",
+    "account.owner_id": "Unique customer ID that owns the account.",
+    "card": "Payment cards issued on an account.",
+    "card.type": "debit, credit or business debit.",
+    "client": "The signed-in customer's profile.",
+    "client.full_name": "Customer name.",
+    "client.owner_id": "Unique customer ID.",
+    "disp": "Links customers to the accounts they own.",
+    "disp.type": "OWNER = account owner.",
+    "district": "Home city of each customer.",
+    "district.a2": "City name.",
+    "district.a3": "State.",
+    "loan": "Loans held by the customer. Amounts in US dollars (USD).",
     "loan.duration": "Loan length in months.",
+    "loan.loan_type": "auto, student or equipment.",
     "loan.payments": "Monthly payment.",
-    "loan.status": "A = finished, paid off; B = finished, not paid; C = running, "
-    "payments on time; D = running, client in debt.",
-    "order": "Standing payment orders from an account. Amounts in Czech crowns "
-    "(CZK).",
-    "order.account_to": "Recipient account number.",
-    "order.bank_to": "Recipient bank code.",
-    "order.k_symbol": "Purpose: POJISTNE = insurance, SIPO = household bills, "
-    "LEASING = leasing, UVER = loan payment; empty = not given.",
-    "trans": "Account transactions, 1993 to 1998. Amounts in Czech crowns (CZK).",
-    "trans.account": "Partner account number, for transfers.",
-    "trans.balance": "Account balance after the transaction.",
-    "trans.bank": "Partner bank code, for transfers.",
-    "trans.k_symbol": "Purpose: POJISTNE = insurance, SLUZBY = statement fee, "
-    "UROK = interest credited, SANKC. UROK = penalty interest "
-    "on a negative balance, SIPO = household bills, DUCHOD = "
-    "pension, UVER = loan payment; empty or NULL = not given.",
-    "trans.operation": "VYBER KARTOU = card withdrawal, VKLAD = cash deposit, "
-    "PREVOD Z UCTU = transfer in from another bank, VYBER = "
-    "cash withdrawal, PREVOD NA UCET = transfer out to another "
-    "bank.",
-    "trans.type": "PRIJEM = credit (money in), VYDAJ = debit (money out), VYBER = "
-    "cash withdrawal.",
+    "loan.status": "running or paid_off.",
+    "order": "Standing monthly payment orders (recurring bills). Amounts in US "
+    "dollars (USD).",
+    "order.day_of_month": "Day of the month the payment is sent.",
+    "trans": "Account transactions, December 2020 to December 2026. Amounts in "
+    "US dollars (USD); amount is always positive and type says the direction.",
+    "trans.balance": "Account balance after the transaction (amount owed for a "
+    "credit card).",
+    "trans.category": "Income or spending category. Business accounts use "
+    "Revenue for income and Payroll, Fuel, Rent and similar for expenses.",
+    "trans.description": "Short transaction description.",
+    "trans.merchant": "Merchant, payee or payer.",
+    "trans.operation": "How the money moved, for example Credit card purchase, "
+    "Direct deposit, Bill pay, ACH transfer, ATM withdrawal.",
+    "trans.owner_id": "Unique customer ID that owns the transaction.",
+    "trans.type": "credit = money in, debit = money out (spending or expense), "
+    "transfer = money moved between the customer's own accounts such as card "
+    "payments and savings transfers; leave transfer out of spending and "
+    "income totals.",
 }
-# Static code dictionaries, not observations of rows. District/person names are absent.
+# Static code dictionaries, not observations of rows. Person names are absent.
 VALUES = {
-    ("account", "frequency"): (
-        "POPLATEK MESICNE",
-        "POPLATEK TYDNE",
-        "POPLATEK PO OBRATU",
+    ("account", "account_type"): (
+        "checking",
+        "savings",
+        "credit_card",
+        "business_checking",
     ),
-    ("disp", "type"): ("OWNER", "DISPONENT"),
-    ("card", "type"): ("junior", "classic", "gold"),
-    ("loan", "status"): ("A", "B", "C", "D"),
-    ("trans", "type"): ("PRIJEM", "VYDAJ", "VYBER"),
-    ("trans", "operation"): (
-        "VYBER KARTOU",
-        "VKLAD",
-        "PREVOD Z UCTU",
-        "VYBER",
-        "PREVOD NA UCET",
+    ("disp", "type"): ("OWNER",),
+    ("card", "type"): ("debit", "credit", "business debit"),
+    ("loan", "status"): ("running", "paid_off"),
+    ("loan", "loan_type"): ("auto", "student", "equipment"),
+    ("trans", "type"): ("credit", "debit", "transfer"),
+    ("trans", "category"): (
+        "Income",
+        "Revenue",
+        "Rent",
+        "Groceries",
+        "Dining",
+        "Gas",
+        "Shopping",
+        "Entertainment",
+        "Healthcare",
+        "Personal Care",
+        "Transportation",
+        "Utilities",
+        "Phone & Internet",
+        "Insurance",
+        "Subscriptions",
+        "Travel",
+        "Cash Withdrawal",
+        "Taxes",
+        "Interest",
+        "Payroll",
+        "Payroll Taxes",
+        "Fuel",
+        "Vehicle Maintenance",
+        "Software",
+        "Office Supplies",
+        "Marketing",
+        "Meals",
+        "Professional Services",
+        "Equipment",
+        "Bank Fees",
+        "Owner Draw",
+        "Owner Investment",
+        "Opening Deposit",
+        "Credit Card Payment",
+        "Savings Transfer",
     ),
-    ("trans", "k_symbol"): (
-        "POJISTNE",
-        "SLUZBY",
-        "UROK",
-        "SANKC. UROK",
-        "SIPO",
-        "DUCHOD",
-        "UVER",
-        "' '",
-    ),
-    ("order", "k_symbol"): ("POJISTNE", "SIPO", "LEASING", "UVER", "''"),
 }
 ENUMS = {"mpaa_rating": ("G", "PG", "PG-13", "R", "NC-17")}
 DOMAINS = {"year": "integer"}

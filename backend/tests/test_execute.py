@@ -189,11 +189,13 @@ class FakeConnection:
 
     def __init__(self, columns=(), rows=(), error: Exception | None = None):
         self.executed: list[str] = []
+        self.params: list[tuple] = []
         self._cursor = FakeCursor(list(columns), list(rows))
         self._error = error
 
-    def execute(self, sql: str) -> FakeCursor:
+    def execute(self, sql: str, params: tuple = ()) -> FakeCursor:
         self.executed.append(sql)
+        self.params.append(params)
         if self._error is not None:
             raise self._error
         return self._cursor
@@ -305,8 +307,10 @@ def test_asks_for_one_extra_row_and_reports_columns(
 
     assert conn.executed == [
         "SET LOCAL search_path = pg_catalog",
+        "SELECT set_config('aqua.user_email', %s, true)",
         "SELECT title FROM public.film LIMIT 11",
     ]
+    assert conn.params[1] == ("",)  # no signed-in owner: row security matches nothing
     assert result.columns == ["title"]
     assert result.rows == [("A",), ("B",)]
     assert result.truncated is False
@@ -441,3 +445,20 @@ def test_real_statement_timeout_is_a_query_error(live_database: str) -> None:
     joined = " CROSS JOIN ".join(f"{table} {alias}" for alias in "abcd")
     with pytest.raises(QueryError, match="statement timeout"):
         execute(validate_sql(f"SELECT count(*) FROM {joined}"), REAL)
+
+
+def test_signed_in_owner_email_scopes_the_transaction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Row-level security reads this transaction-local value, never model text."""
+    from nl2sql.control import DATA_OWNER_EMAIL
+
+    conn = FakeConnection(columns=["n"], rows=[(1,)])
+    use_fake(monkeypatch, conn)
+    token = DATA_OWNER_EMAIL.set("spear.g.benjamin@gmail.com")
+    try:
+        execute(validate_sql("SELECT film_id AS n FROM film"), SETTINGS)
+    finally:
+        DATA_OWNER_EMAIL.reset(token)
+    assert conn.executed[1] == "SELECT set_config('aqua.user_email', %s, true)"
+    assert conn.params[1] == ("spear.g.benjamin@gmail.com",)

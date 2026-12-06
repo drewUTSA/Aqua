@@ -42,7 +42,7 @@ export default function OpalChat({ chat, auth, inputRef, focusRequest, onOpenPro
   } } : null;
   useEffect(() => { if (rankTarget) setRankTarget(null); }, [rankTarget]);
   return <main className={`opal-chat${active ? " opal-chat--active" : ""}${visualsHidden ? " opal-chat--visual-hidden" : ""}`}>
-    {!active && <header className="opal-welcome"><img src={legacy ? legacyMark : mark} alt="" /><h1 id="workspace-heading" tabIndex={-1}>What would you like to explore?</h1>
+    {!active && <header className="opal-welcome"><img src={legacy ? legacyMark : mark} alt="" /><h1 id="workspace-heading" tabIndex={-1}>{welcomeTitle(auth.user)}</h1>
       <p>{auth.canQuery ? "Ask about your data. Bring a chart into view when you need one." : "You’re signed in. Ask your AQUA administrator for access to your data."}</p></header>}
     {active && <><h1 id="workspace-heading" className="sr-only" tabIndex={-1}>AQUA workspace</h1>
       {chat.durable && <div className="workspace-history-controls"><ConversationActions chat={chat} />
@@ -58,6 +58,13 @@ export default function OpalChat({ chat, auth, inputRef, focusRequest, onOpenPro
       applyRank={applyRank} revealRank={rankTarget && rankTarget.owner === owner && rankTarget.id === chat.activeConversationId ? rankTarget : null} />
     <p className="opal-disclaimer">Check important figures against your source.</p>
   </main>;
+}
+
+// Greets the signed-in person by first name ("Hello, Ben. Welcome to Aqua.").
+// The name is the account's display name, editable in Settings → Account.
+export function welcomeTitle(user) {
+  const first = typeof user?.name === "string" ? user.name.trim().split(/\s+/)[0] : "";
+  return first ? `Hello, ${first}. Welcome to Aqua.` : "Welcome to Aqua.";
 }
 
 function Composer({ chat, auth, preferences, inputRef, focusRequest, active, visible, onOpenPrompts, onOpenCash, applyRank, revealRank }) {
