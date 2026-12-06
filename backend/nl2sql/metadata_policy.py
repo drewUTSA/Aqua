@@ -71,7 +71,8 @@ COMMENTS = {
     "Every row already belongs to the signed-in person: never join client or disp "
     "and never filter by a name, email or client_id to find 'my' rows. "
     "For any chart, graph or 'my finances' overview, return a few grouped totals "
-    "(SUM(amount) GROUP BY category, or by month), never individual transactions.",
+    "(SUM(amount) GROUP BY category, or by month), never individual transactions. "
+    "A pie chart shows at most 10 slices: ORDER BY the total DESC LIMIT 10.",
     "trans.balance": "Account balance after the transaction (amount owed for a "
     "credit card).",
     "trans.category": "Income or spending category. Business accounts use "
