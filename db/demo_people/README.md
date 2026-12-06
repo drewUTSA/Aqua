@@ -43,12 +43,12 @@ the identity map, writing and switching identity were all refused.
 ## Load it
 
 Use a **new, empty database**. Run the script as that database's owner (an
-administrator), never as the app's reader. Pass the real sign-in emails for Audie
-and Drew; Ben's defaults to `spear.g.benjamin@gmail.com`.
+administrator), never as the app's reader. Pass Audie's real sign-in email. Ben
+defaults to `spear.g.benjamin@gmail.com` and Drew to `drewsdisc@gmail.com`.
 
 ```powershell
 python db/demo_people/generate.py --reader nl2sql_reader `
-  --audie-email AUDIE_SIGNIN_EMAIL --drew-email DREW_SIGNIN_EMAIL > demo_people.sql
+  --audie-email AUDIE_SIGNIN_EMAIL > demo_people.sql
 createdb aqua_bank_demo
 psql -X -v ON_ERROR_STOP=1 --dbname=aqua_bank_demo --file=demo_people.sql
 psql -X --dbname=aqua_bank_demo --command "\password nl2sql_reader"

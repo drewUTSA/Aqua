@@ -98,7 +98,7 @@ PEOPLE = {
     "drew": Person(
         "AQ-0003",
         "Drew Velazquez",
-        "drew.velazquez@example.com",
+        "drewsdisc@gmail.com",
         date(2003, 11, 2),
         3,
         "Alamo Data Systems",
